@@ -1,0 +1,10 @@
+{
+  "name": "vstack",
+  "version": "0.2.0",
+  "description": "Three-tier agent workflow on top of pstack. You spec with one main session, which hands off to an orchestrator subagent that runs a swarm of workers. The main session wakes only for the final report or a question.",
+  "author": {
+    "name": "K1erans"
+  },
+  "license": "MIT",
+  "keywords": ["pstack", "orchestrator", "swarm", "subagents", "t3"]
+}

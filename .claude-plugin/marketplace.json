@@ -1,0 +1,19 @@
+{
+  "name": "vskills",
+  "description": "pstack (vendored from cursor/plugins) plus vstack, a three-tier workflow: one main session, one orchestrator per run, and a swarm of workers.",
+  "owner": {
+    "name": "K1erans"
+  },
+  "plugins": [
+    {
+      "name": "pstack",
+      "source": "./pstack",
+      "description": "Lauren Tan (poteto)'s pstack, the Claude Code build from cursor/plugins harness/pstack/claude-code. Refresh it with scripts/sync-pstack.sh."
+    },
+    {
+      "name": "vstack",
+      "source": "./vstack",
+      "description": "Talk to one main session. It hands a spec to an orchestrator subagent that runs a swarm of workers, and wakes only for the final report or a question. Needs pstack."
+    }
+  ]
+}
