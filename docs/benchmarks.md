@@ -52,3 +52,33 @@ C costs about 2 minutes and 2 workers more than B, and has the best quality of t
 - n=3 for 0.11.1 and n=1 for A and B, on a small greenfield task.
 - I wrote the edge battery after seeing A's and B's bugs, so it favors the fixes C was tuned for. The blind judge's ranking is the more independent signal.
 - C ran alone. A and B ran at the same time, as did c2 and c3.
+
+## 2026-12-05 · tasklog (changes existing code) · 0.9.1 vs 0.11.1, plus solo baselines
+
+Both orchestrators ran Opus 5.5 at high effort, at the same time, so the protocol is the only difference. The hidden tests and the battery were committed (1fb6a4e) before either arm ran.
+
+| | 0.9.1 | 0.11.1 | Solo Sonnet, no orchestration |
+|---|---|---|---|
+| Wall clock | about 10m02s | about 9m28s | about 42s |
+| First worker started after | 2m28s | 2m03s | not applicable |
+| Workers | 11: 4 builders, 3 verifiers, 3 reviewers, 1 fix worker (its report names 4 reviewers) | 4: 2 builders, breaker and reader | 1 |
+| Hidden acceptance tests | 22/22 | 22/22 | 22/22 |
+| Edge battery (written beforehand) | 16/16 | 16/16 | 16/16 |
+| Own tests | 50 | 38 | 11 |
+| Defects found in review | 1 (`--until --since` gave the wrong error) | 1 (dates in years 0000–0099 rejected) | not applicable |
+
+- **Quality:** a tie on this task. 0.11.1 matched 0.9.1 with about a third of the workers and a slightly shorter wall clock.
+- **Why the gap is narrower than on splitter:** 0.9.1 at high effort, rather than xhigh, started dependents before their verifiers finished. That made it faster than the splitter A arm.
+- **Solo Sonnet:** on this tightly specified spec it scored as well as both protocols. On splitter it scored 22/22 on the hidden tests but only 8/14 on the battery, against 13.3/14 for 0.11.1, and needed about 28s. It missed:
+  - huge amounts;
+  - the payer trim;
+  - duplicate participants, where it lost a share's worth of money;
+  - the export crash;
+  - the `toString` and `constructor` lookup.
+
+## What the benchmarks say so far
+
+- 0.11.1 never scored below the old protocol: equal or better on every hidden test and battery item, in 4 runs across 2 tasks.
+- It used about a third of the workers. Its wall clock was about 2.4 times faster on splitter and about the same on tasklog.
+- The main quality lever is the breaker and the reader. A single combined reviewer (0.11.0) or no review (solo) misses edge cases that a hostile-input pass catches.
+- A 0.11.1 run has a floor of about 7 to 10 minutes on a small task. Roughly 2 minutes go to startup (reads and contract), about 3 to building, and about 3 to review. A solo agent finishes a well-specified small task in under a minute but misses edge cases when the spec leaves them open.
