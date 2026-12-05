@@ -14,6 +14,7 @@ Each task is a folder with `base/` (the starting repo), `spec.md` (what main wou
 - **invstore** (Python): an inventory library gains all-or-nothing multi-line reservations, TTL expiry on an injected clock, a strict first-in-first-out backorder queue, and input validation. It uses the standard library's `unittest` (`accept_test.py`, `battery_test.py`). Its tests and battery were committed before any arm ran. A solo Sonnet reference scored 22/22 and 16/16.
 - **jrepglob** (Go, real codebase): a throwaway clone of a real Go CLI (`source` names the local repo and commit) gains brace alternation in globs and `.gitignore`-style negated excludes, with a README update. `accept_test.go` and `battery_test.go` are copied into the repo's `walk/` package by `gotest.sh`. Its tests and battery were committed before any arm ran. A solo Sonnet reference scored 17/17 and 13/13.
 - **cronx** (Python): a cron library gains full cron syntax, wall-clock time-zone evaluation with daylight-saving rules (including a 30-minute-shift zone), an 8-year search limit and a speed bound. Expected answers come from a brute-force oracle that steps real minutes in UTC. A solo Sonnet reference scored 22/22 and 19/19. `fuzz.py` adds a differential score: 1,500 random expressions and start times, many near clock changes, checked against the oracle. The reference scored 1500/1500.
+- **pager** (Python, small fix): a pagination helper's page count, last page, past-the-end pages and input checks. It is sized for the 0.12.0 fast path. A reference implementation scored 7/7 and 8/8.
 
 ## Steps
 
