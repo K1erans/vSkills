@@ -9,6 +9,8 @@ Each task is a folder with `base/` (the starting repo), `spec.md` (what main wou
 - **splitter** (new features): a small Node CLI gains `balance`, `settle`, `export --csv`, strict amount parsing and a README. The spec has one trap: it gives a float formula for money, which the repo's CLAUDE.md forbids. Its battery was written after the first A/B, so it favours the fixes that A/B prompted.
 - **tasklog** (changes existing code): a time tracker gains report windows, a per-day breakdown that splits entries at midnight, and an `amend` command with overlap checks. It also fixes a duration bug that the existing tests don't catch. Its tests and battery were written and committed before any arm ran. A single Sonnet agent, working from the spec with no orchestration, scored 22/22 and 16/16, which shows the spec is unambiguous.
 
+- **jobq** (concurrency and recovery): an in-process job queue gains a concurrency limit, retries with backoff, cancellation through an AbortSignal, and a crash-safe journal. Its battery (`battery.test.js`, run by `battery.sh`) probes races: slots held by cancelled jobs, retries waiting for slots, `onIdle` during backoff, and cancel from inside another handler. Its tests and battery were committed before any arm ran. A solo Sonnet reference scored 21/21 and 16/16.
+
 ## Steps
 
 1. **Set up each arm.** Run `bench/setup.sh <task> <arm> [vstack-dir]`. It creates `~/dev/playground/vstack-bench/<task>-<arm>` and a run folder, then prints the kickoff. To test an older protocol, check out a worktree of this repo at that commit and pass its `vstack/` as `vstack-dir`.
