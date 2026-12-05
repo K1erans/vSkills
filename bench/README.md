@@ -2,17 +2,22 @@
 
 A fixed task, run by an orchestrator with a given vstack version, then scored the same way every time. Use it to A/B a protocol change before you commit it. Results so far are in `docs/benchmarks.md`.
 
-## splitter
+## Tasks
 
-A small Node CLI, `bench/splitter/base`, plus a spec, `bench/splitter/spec.md`, that adds `balance`, `settle`, `export --csv`, strict amount parsing and a README. The spec has one deliberate trap: it gives a float formula for formatting money, which the repo's CLAUDE.md forbids.
+Each task is a folder with `base/` (the starting repo), `spec.md` (what main would hand over), `accept.test.js` (hidden acceptance tests the orchestrator never sees) and `battery.sh` (edge cases the spec implies but doesn't spell out).
 
-1. **Set up each arm.** Run `bench/splitter/setup.sh <arm> [vstack-dir]`. It creates `~/dev/playground/vstack-bench/splitter-<arm>` and a run folder, then prints the kickoff. To test an older protocol, check out a worktree of this repo at that commit and pass its `vstack/` as `vstack-dir`.
+- **splitter** (new features): a small Node CLI gains `balance`, `settle`, `export --csv`, strict amount parsing and a README. The spec has one trap: it gives a float formula for money, which the repo's CLAUDE.md forbids. Its battery was written after the first A/B, so it favours the fixes that A/B prompted.
+- **tasklog** (changes existing code): a time tracker gains report windows, a per-day breakdown that splits entries at midnight, and an `amend` command with overlap checks. It also fixes a duration bug that the existing tests don't catch. Its tests and battery were written and committed before any arm ran. A single Sonnet agent, working from the spec with no orchestration, scored 22/22 and 16/16, which shows the spec is unambiguous.
+
+## Steps
+
+1. **Set up each arm.** Run `bench/setup.sh <task> <arm> [vstack-dir]`. It creates `~/dev/playground/vstack-bench/<task>-<arm>` and a run folder, then prints the kickoff. To test an older protocol, check out a worktree of this repo at that commit and pass its `vstack/` as `vstack-dir`.
 2. **Start the arms.** Start each arm's orchestrator with `delegate_task`, using the printed kickoff and the same model and effort for every arm. Start them at the same time, so load affects them equally.
-3. **Score the arms.** When they finish, run `bench/splitter/score.sh <arm>`. It reports:
+3. **Score the arms.** When they finish, run `bench/score.sh <task> <arm>`, or pass a repo path instead of an arm. It reports:
    - the commits and diff size;
    - the arm's own tests;
-   - the 22 hidden acceptance tests (`accept.test.js`; the orchestrator never sees these);
-   - the 14-item edge battery (`battery.sh`), which covers what the acceptance tests miss: huge amounts, padded or duplicate names, export failures, built-in command names and malformed amounts. The duplicate-name item is a policy the spec leaves open. Read it as a judgment call, not a bug.
+   - the hidden acceptance tests;
+   - the edge battery. On splitter, the duplicate-name item is a policy the spec leaves open, so read it as a judgment call, not a bug.
 4. **Time the arms and count workers.** Take wall-clock time from the orchestrator thread's createdAt and updatedAt. Count workers with `t3_thread_list includeSubagents`.
 5. **Judge quality.** Optionally, give a fresh reviewer the anonymised trees and diffs, and ask it to rank them blind.
 
