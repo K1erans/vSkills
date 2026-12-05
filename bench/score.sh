@@ -10,7 +10,11 @@ if git -C "$REPO" rev-parse 2>/dev/null; then
   git -C "$REPO" log --oneline "$BASE"..HEAD | cat
   git -C "$REPO" diff --shortstat "$BASE"..HEAD
 fi
-echo "-- own tests";    (cd "$REPO" && npm test 2>&1 | grep -E "^ℹ (pass|fail)")
-echo "-- acceptance";   REPO="$REPO" node --test "$T/accept.test.js" 2>&1 | grep -E "^ℹ (pass|fail)|^not ok"
+echo "-- own tests"
+if [ -f "$REPO/package.json" ]; then (cd "$REPO" && npm test 2>&1 | grep -E "^ℹ (pass|fail)")
+else (cd "$REPO" && python3 -m unittest discover -s tests -t . 2>&1 | tail -3 | grep -E "^Ran|^OK|^FAILED"); fi
+echo "-- acceptance"
+if [ -f "$T/accept.test.js" ]; then REPO="$REPO" node --test "$T/accept.test.js" 2>&1 | grep -E "^ℹ (pass|fail)|^not ok"
+else (cd "$T" && REPO="$REPO" python3 -m unittest accept_test 2>&1 | grep -E "^Ran|^OK|^FAILED"); fi
 echo "-- battery";      "$T/battery.sh" "$REPO" | grep -E "^FAIL|^battery"
 git -C "$REPO" rev-parse 2>/dev/null && { echo "-- dirty files"; git -C "$REPO" status --short | head; }
