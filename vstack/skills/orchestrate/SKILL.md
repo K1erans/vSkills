@@ -49,8 +49,8 @@ Fixed in every run:
 Your call, case by case:
 
 - **Verifiers.** The default is one review at the end. Builders work test-first, so a builder's PASS with its slice tests green is what lets dependent items start. Add an early verifier only for a risky foundation whose mistakes would spread into the work built on it: shared types, the data model, concurrency, security. Even then the verifier runs alongside the dependents and doesn't hold them up.
-- **Review size.** Scale the review to the diff and its risk. A small, contained fix can get one adversarial reviewer. A wide or risky change gets several lenses or pstack's interrogate panel. Start fixes for areas already reported without waiting for the slowest reviewer.
-- **Fix rounds.** Batch accepted findings into as few fix workers as file ownership allows, and verify each batch once.
+- **Review size.** Scale the review to the diff and its risk. One reviewer with combined lenses is enough only for a small fix: under about 100 changed lines of logic, and nothing that parses outside input, handles money, auth or persisted data, or runs concurrently. Anything else gets at least the breaker and the reader in parallel (patterns.md, pattern 4). This costs one more agent and no extra wall-clock time. A wide or risky change adds more lenses or pstack's interrogate panel. Start fixes for areas already reported without waiting for the slowest reviewer.
+- **Fix rounds.** Batch accepted findings into as few fix workers as file ownership allows, then run one fresh re-check of all the fixes together. When every fix is small and pinned by a test that failed first, reading the fix diff yourself and seeing the suite green is enough.
 - **Baseline timing.** Never hold a builder for the baseline. Run it alongside the first builders. Or reuse check results already recorded for the same base sha: an earlier run's `final.md` Head line, when this run starts where that one finished, counts. When the full suite is slow, scope it to the checks this change can affect.
 - **Your own checks.** Run targeted tests for the touched areas while workers run. Run the full suite once, on the final state.
 - **Time boxes.** If a real-app step can't be driven after a few tries (the UI hides the control, auth is in the way), cover that path with a test, record the gap and move on. Re-run a known flaky test file once on its own, and don't chase it further. Don't run the real-app check against files a builder is still editing.
@@ -133,7 +133,7 @@ Contract: RUN/contract.md. Code against it. If it's wrong, don't change it. Say 
 Standards: the Standards section of RUN/contract.md, then VSTACK/reference/coding-standards.md. If you see a bigger restructuring beyond your files, describe it in your report and don't make it.
 Start from: <files and entry points for this slice, and the RUN/research/ notes that cover them>. Read these first, and explore only what they don't answer.
 Skills: <absolute paths of the pstack skills that apply, e.g. PSTACK/skills/tdd/SKILL.md>
-Tests: write this slice's tests first, at the seams in the spec's Testing decisions, testing external behavior only. Run them and watch them fail for the right reason, then write the code until they pass. A mechanical slice (copy, translations, renames, config) runs the existing tests instead.
+Tests: write this slice's tests first, at the seams in the spec's Testing decisions, testing external behavior only. Cover the edges this slice can meet, not only the happy path: empty, huge, malformed, duplicate and whitespace-padded input, and each error path the spec names. Run them and watch them fail for the right reason, then write the code until they pass. A mechanical slice (copy, translations, renames, config) runs the existing tests instead.
 Verify: <commands for this slice>
 Report: write RUN/reports/<id>.md, then reply in at most 10 lines: PASS, ISSUES or BLOCKED; files changed; checks run, with results; anything the contract got wrong; questions only the user can answer.
 Don't start agents. Don't ask anyone questions. Make reversible choices and say which you made.
@@ -167,7 +167,7 @@ Run pattern 4, the team of reviewers, on the integrated result, sized as you pla
 
 ### 5. Fix
 
-Batch the accepted issues into as few fresh workers as file ownership allows. Brief each one with the original brief, its findings and the prior reports. Then run one fresh re-check of all the fixes together at the new state. Run the team again only when a fix changed behavior broadly. If two fix rounds on the same issue fail, apply the attack-the-premise principle. If that fails too, report `FAILED` with the evidence.
+Batch the accepted issues into as few fresh workers as file ownership allows. Brief each one with the original brief, its findings and the prior reports. Then run one fresh re-check of all the fixes together at the new state, or check them yourself when the Fix rounds rule above allows it. Run the team again only when a fix changed behavior broadly. If two fix rounds on the same issue fail, apply the attack-the-premise principle. If that fails too, report `FAILED` with the evidence.
 
 ### 6. Prove and deliver
 

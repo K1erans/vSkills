@@ -14,7 +14,7 @@ orchestrator --+--> 3. best of N:          N builders, same brief --> checks pic
 | 1. Builder + verifier | A risky foundation that other items build on: shared types, the data model, concurrency, security. Other items are built test-first and left to the end review. | interrogate, for big or risky diffs |
 | 2. Split into lanes | The work splits into parts whose files don't overlap | swarm, for checks across many slices |
 | 3. Best of N | One hard-to-get-right piece with an objective check: a flaky fix, a perf target, a tricky parser. Also what poteto-mode's "bakeoff" means here. | replaces arena |
-| 4. Team of reviewers | Every run, after integration and before delivery, sized to the change: one fresh reviewer for a small fix, several lenses for a wide or risky one | interrogate, blast-radius, no-comments, `coding-standards.md` |
+| 4. Team of reviewers | Every run, after integration and before delivery, sized to the change: one combined reviewer for a small fix, at least a breaker and a reader otherwise, more lenses for a wide or risky change | interrogate, blast-radius, no-comments, `coding-standards.md` |
 
 Models come from `~/.claude/rules/vstack-models.md` (`hard builders`, `builders`, `reviewers`, `mechanical`; the orchestrate skill says which builder line a slice gets) and `~/.claude/rules/pstack-models.md` (`interrogate reviewers`, `swarm workers`). Never run a role above its line.
 
@@ -49,16 +49,16 @@ Cut as many lanes as the work allows. A file that two lanes touch is not a reaso
 
 ## 4. Team of reviewers
 
-Runs once on the integrated result, after every lane is in and before delivery. It's the run's main review: builders' own tests cover each slice, and the team checks the whole. You size the team: a small, contained fix can get one reviewer with a combined correctness and contract lens, and a wide or risky change gets the full set below. Pick the lenses the change can actually fail on.
+Runs once on the integrated result, after every lane is in and before delivery. It's the run's main review: builders' own tests cover each slice, and the team checks the whole. You size the team. A small fix can get one reviewer with every lens combined, if it is under about 100 changed lines of logic and doesn't parse outside input, handle money, auth or persisted data, or run concurrently. Every other change gets at least two reviewers in parallel: the **breaker** and the **reader**. A wide or risky change adds the other lenses below. Pick the lenses the change can actually fail on. A single combined reviewer reads more than it runs, and it misses the edge cases a dedicated breaker finds.
 
 1. Spawn the team in one message, while you run the contract's checks yourself. Every reviewer is fresh and read-only (`Explore`, "don't edit files"), on the `reviewers` line, and none reviews code it wrote.
 2. The lenses, one per reviewer, or combined in one reviewer for a small change:
-   - **Correctness:** try to break it end to end.
-   - **Contract fit:** does it match `contract.md` and the spec's done-when, user stories and scope?
+   - **Breaker (correctness):** run the real artifact (CLI, API, UI or library entry point), not just the diff, with hostile input. Try boundaries, huge values, whitespace-padded and duplicate values, empty input, malformed input, names that collide with built-ins, and every error path. Each finding is a command you ran and the output it gave.
+   - **Reader (contract fit and standards):** does it match `contract.md`, and the spec's done-when, user stories and scope? Does it follow the repo's CLAUDE.md? Flag every place where the spec's literal wording conflicts with CLAUDE.md or the domain's rules (for example, a float formula for money), and say which one the code followed. On a small team, this reviewer also takes the Standards lens.
    - **Blast radius:** what outside the diff could this break? Follows `PSTACK/skills/blast-radius/SKILL.md`.
    - **Standards:** apply the Review section of `VSTACK/reference/coding-standards.md` against the contract's Standards section. Its blocking findings are fix items unless you record a justification. A restructuring outside the spec's scope follows that file's scope guard.
    - **Minimalism:** what can be deleted? Run `PSTACK/skills/no-comments/SKILL.md`, which spawns `vstack:comment-sicko`, as part of this lens.
    - Add **security** or **performance** when the change touches auth, input handling, secrets, or a hot path.
 3. For a large or contested diff with real risk (about 200 or more lines, or 5 or more files), consider replacing the correctness and contract lenses with `PSTACK/skills/interrogate/SKILL.md`.
-4. Each finding needs a failing run or a quoted line. Keep only the proven ones. Start fixing an area as soon as its findings are in. Batch accepted findings into as few fresh builders as file ownership allows, then run one fresh re-check of all the fixes together. Run the whole team again only when a fix changed behavior broadly.
+4. Each finding needs a failing run or a quoted line. Keep only the proven ones. Start fixing an area as soon as its findings are in. Batch accepted findings into as few fresh builders as file ownership allows, then run one fresh re-check of all the fixes together (small fixes pinned by a test that failed first: the orchestrator checks them itself). Run the whole team again only when a fix changed behavior broadly.
 5. Run `git status` afterward to confirm no reviewer edited anything.
