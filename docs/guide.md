@@ -38,7 +38,7 @@ Grilling ends when no question is left open and you agree you share an understan
 Main writes the spec as a Markdown file, `RUN/spec.md`, using Matt Pocock's to-spec. It confirms the test seams with you first. The spec has two parts:
 
 - **Part 1, to-spec's template:** problem, solution, user stories, implementation decisions, testing decisions, out of scope.
-- **Part 2, for the orchestrator:** done when, verify with, forks it may settle, optional patterns, what's reserved for you, constraints, deliverable, and what it may do on its own (push, open a PR).
+- **Part 2, for the orchestrator:** done when, verify with, forks it may settle, optional patterns, what's reserved for you, constraints, deliverable, and what it may do on its own (push, open a PR). It also hands over what grilling learned. A code map lists the files and entry points main's explorers found. The explorers' full summaries are saved in `research/`, and earlier runs on the same code are listed, so nothing gets traced twice.
 
 **Parallel runs.** When the work splits into parts that share no files, no interfaces one part defines for another, and no order, main writes one spec per part. Each part gets its own orchestrator in its own worktree, and all of them start at once. Each run delivers commits on its own `vstack/<run-id>` branch. When every run is done, main merges the branches and runs every spec's checks. If that's clean, it delivers what you asked for. Otherwise it starts one integration run. Tangled work stays one run and gets lanes inside it.
 
@@ -52,10 +52,12 @@ Main starts one orchestrator per run, with a short kickoff that names the run fo
 
 The orchestrator reads pstack's poteto-mode in full and works under it. That means poteto-mode's non-negotiables, its principles, its subagent rules, and the playbook that fits the task (feature, bug-fix, refactoring, and so on). Where poteto-mode conflicts with the orchestrate skill, the orchestrate skill wins.
 
+Before tracing any code, it reads what's already known: the repo notes, the spec's code map, `research/`, and the final reports of earlier runs on the same code. If this run starts where an earlier run finished, it reuses that run's check results instead of re-running the baseline.
+
 It then:
 
 1. **Frames:** writes `contract.md`, which adds only what the spec doesn't already say. It writes the plan in two passes. It starts the first builders as soon as the shared types, file ownership and their briefs exist, then finishes the rest while they work. The contract holds the shared types and interfaces, the work items with a pattern for each, and the dependency graph (`api: needs db`). It also gives one owner per writable file, or a shared file with its worktree lanes and merge order, plus the checks and the worker roster.
-2. **Briefs:** writes one self-contained brief per worker, naming the skills that apply, such as tdd or typescript-best-practices.
+2. **Briefs:** writes one self-contained brief per worker, naming the skills that apply, such as tdd or typescript-best-practices. Each brief names the files to start from and the `research/` notes that cover them, so builders don't re-explore.
 3. **Builds:** starts all ready work along the dependency graph (see [Parallelism](#parallelism)). Every worker first reads pstack's `worker.md`. Before starting a worktree worker, the orchestrator commits a checkpoint of the finished files, because a worktree starts from the last commit. At delivery, the checkpoints become whatever the spec asked for: uncommitted changes or clean commits.
 
 ### 5. Questions come up as they arise
@@ -141,7 +143,10 @@ Each run lives outside the repo, in `~/.claude/vstack/runs/<repo>/<run-id>/`:
 | `briefs/<id>.md` | orchestrator | One brief per worker |
 | `reports/<id>.md` | each worker | What it did, its checks, and anything the contract got wrong |
 | `COORDINATOR.md` | orchestrator and main | The ledger: Question, Answer, In progress, Done, and a worker table |
-| `final.md` | orchestrator | The final report |
+| `research/<topic>.md` | main and orchestrator | What explorers found in the code, reused by builders and later runs |
+| `final.md` | orchestrator | The final report, including the head sha and each check's result there |
+
+Beside the run folders, `~/.claude/vstack/runs/<repo>/NOTES.md` holds the repo notes. Every run reads them at startup and adds what it learned the hard way: commands, flaky tests, recipes for the real app, traps. The next run doesn't pay for the same lesson twice.
 
 You never have to open these. Main relays what you need.
 

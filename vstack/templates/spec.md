@@ -62,8 +62,14 @@ run: <run-id> · program: <program id, or none> · repo: <absolute path> · base
 
 Autonomy: <May it push the branch? Open a PR? It never merges, deploys, deletes data or force-pushes a shared branch unless this line says so.>
 
+## Code map
+
+<What grilling already found in the code, so the orchestrator doesn't trace it again. One line each: `path` (or `path:symbol`) and what it does for this change. Cover the entry points, the modules to change, existing patterns to copy, and test prior art. Full explorer summaries: RUN/research/.>
+
 ## Context
 
-<File pointers, links, ADRs, prior runs. Give pointers, not pasted content.>
+<Links and ADRs. Give pointers, not pasted content.>
+
+Prior runs: <run folders under ~/.claude/vstack/runs/<repo>/ that touched this code, one line each. Mark the one this run follows up, if any, and its head sha.>
 
 Siblings (split programs only): <run-id>: <its scope, one line each>. Don't touch their scope.

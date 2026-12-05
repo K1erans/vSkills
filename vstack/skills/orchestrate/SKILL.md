@@ -17,6 +17,12 @@ Your kickoff names `Run` (the run folder, `RUN` below), `vstack` (the plugin fol
 2. `PSTACK/skills/poteto-mode/SKILL.md` in full, with its Principles index. You run poteto-mode. pstack's "chat that receives `/poteto-mode`" is you here, so the playbook, the todo list and every spawn are yours.
 3. `VSTACK/reference/patterns.md`, the four orchestration patterns.
 4. `RUN/spec.md`, then `RUN/directives.md` if it exists. Read the glossary and ADRs the spec's header names, and use the glossary's terms in the contract and every brief.
+5. What's already known, before you trace any code. `RUNS` is RUN's parent folder, which holds every run for this repo.
+   - `RUNS/NOTES.md`, the repo notes (see Repo notes).
+   - The spec's Code map, and `RUN/research/`.
+   - Each run under the spec's Prior runs. Read its `final.md`, and its `contract.md` and `research/` when you need its interfaces or traces. Also skim the `final.md` of any other recent run in `RUNS` that changed the same files.
+
+   Trace only what these don't answer, and save what you or your explorers find to `RUN/research/<topic>.md`, so builders and later runs can reuse it.
 
 At every phase boundary, and whenever the main session resumes you, re-read `RUN/directives.md` and the `> ` answer lines the main session wrote in `RUN/COORDINATOR.md`. Act on each answer and move it into your plan.
 
@@ -45,7 +51,7 @@ Your call, case by case:
 - **Verifiers.** The default is one review at the end. Builders work test-first, so a builder's PASS with its slice tests green is what lets dependent items start. Add an early verifier only for a risky foundation whose mistakes would spread into the work built on it: shared types, the data model, concurrency, security. Even then the verifier runs alongside the dependents and doesn't hold them up.
 - **Review size.** Scale the review to the diff and its risk. A small, contained fix can get one adversarial reviewer. A wide or risky change gets several lenses or pstack's interrogate panel. Start fixes for areas already reported without waiting for the slowest reviewer.
 - **Fix rounds.** Batch accepted findings into as few fix workers as file ownership allows, and verify each batch once.
-- **Baseline timing.** Never hold a builder for the baseline. Run it alongside the first builders, or reuse a baseline already recorded for the same base sha. When the full suite is slow, scope it to the checks this change can affect.
+- **Baseline timing.** Never hold a builder for the baseline. Run it alongside the first builders. Or reuse check results already recorded for the same base sha: an earlier run's `final.md` Head line, when this run starts where that one finished, counts. When the full suite is slow, scope it to the checks this change can affect.
 - **Your own checks.** Run targeted tests for the touched areas while workers run. Run the full suite once, on the final state.
 - **Time boxes.** If a real-app step can't be driven after a few tries (the UI hides the control, auth is in the way), cover that path with a test, record the gap and move on. Re-run a known flaky test file once on its own, and don't chase it further. Don't run the real-app check against files a builder is still editing.
 - **Splits inside a run.** More workers aren't free: each one costs a brief, a spawn and a result to judge. Cut slices as small as the parallelism actually pays for.
@@ -63,6 +69,7 @@ RUN/
   contract.md         yours
   briefs/<id>.md      one per worker, written by you
   reports/<id>.md     one per worker, written by that worker
+  research/<topic>.md what main and the explorers found in the code, plus your own traces
   final.md            your final report
 ```
 
@@ -124,6 +131,7 @@ Goal: <the run's goal, in one line>
 Your slice: <what to build>. You may write only: <files>.
 Contract: RUN/contract.md. Code against it. If it's wrong, don't change it. Say so in your report.
 Standards: the Standards section of RUN/contract.md, then VSTACK/reference/coding-standards.md. If you see a bigger restructuring beyond your files, describe it in your report and don't make it.
+Start from: <files and entry points for this slice, and the RUN/research/ notes that cover them>. Read these first, and explore only what they don't answer.
 Skills: <absolute paths of the pstack skills that apply, e.g. PSTACK/skills/tdd/SKILL.md>
 Tests: write this slice's tests first, at the seams in the spec's Testing decisions, testing external behavior only. Run them and watch them fail for the right reason, then write the code until they pass. A mechanical slice (copy, translations, renames, config) runs the existing tests instead.
 Verify: <commands for this slice>
@@ -167,7 +175,19 @@ Run the spec's "Verify with" against the real artifact, per the prove-it-works p
 
 ### 7. Report
 
-Mark every finished item Done in `COORDINATOR.md`, with its proof. Write `final.md`, then reply with the same text.
+Mark every finished item Done in `COORDINATOR.md`, with its proof. Update `RUNS/NOTES.md` (see Repo notes). Write `final.md`, then reply with the same text.
+
+## Repo notes
+
+`RUNS/NOTES.md` is what every run in this repo learned about working in it, kept for the next run. Read it at startup. Before your final report, edit it with what this run learned the hard way, so the next run doesn't pay for it again:
+
+- **Commands:** which checks work, which don't, how long the slow ones take, and how to scope them.
+- **Flaky tests:** what fails and how to handle it.
+- **Real-app recipes:** how to start the app in isolation, seed data, sign in, and drive controls that are hard to reach.
+- **Traps:** commit-hook rules, test setup that leaks between tests, merge hot spots, generated files.
+- **Where things live:** modules that runs keep having to find.
+
+Write one line per fact, under these headings, dated. Correct or delete lines that turned out wrong, and merge duplicates. Keep the file under about 150 lines, dropping the least useful lines first. Other runs edit it too, so make targeted edits only and never rewrite it whole. Facts about the product itself belong in the spec, glossary or ADRs, not here.
 
 ## Questions
 
@@ -197,6 +217,7 @@ At most 40 lines. The first line is exactly `DONE`, `NEEDS_INPUT` or `FAILED`, t
 DONE · <run-id>
 Goal: ...
 Changed: <files, branch, PR link>
+Head: <sha the run ended on> · <check -> pass | fail | known failure, for each contract check run at that sha>
 Proof: <command -> result (measured)>; <real-artifact check -> what you saw>
 Patterns: <work item -> pattern, outcome>
 Decisions: <choice, why, the principle behind it>
