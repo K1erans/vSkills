@@ -152,9 +152,26 @@ Both orchestrators ran Opus 5.5 at high effort, at the same time. The tests and 
 - **No regression:** it scored the same as every earlier jobq run.
 - **The journal-failure probe varies within each protocol.** Across all jobq runs it passed in 2 of 3 runs for 0.11.x and 1 of 2 for 0.9.1. The spec doesn't cover it, so it isn't a protocol difference.
 
+## 2026-12-05 · jrepglob (real Go codebase) · 0.9.1 vs 0.11.3
+
+The first task on a real codebase is a throwaway clone of a Go CLI (Jrep, at 803dd76). Its glob filter gains brace alternation and negated excludes that follow `.gitignore` rules, and the README documents both. The hidden tests go into the repo's own `walk` package. Both orchestrators ran Opus 5.5 at high effort, at the same time. The tests and battery were committed (ea273f5) before either arm ran. A solo Sonnet reference scored 17/17 and 13/13.
+
+| | 0.9.1 | 0.11.3 |
+|---|---|---|
+| Wall clock | about 23m30s | about 15m40s |
+| Workers | baseline worker, 2 builders with verifiers, 3 adversaries, 2 reviewers, comment checker, 1 fix worker, 1 fix verifier | 2 builders (`walk/` on Opus medium), breaker and reader. The orchestrator ran the baseline itself |
+| Fix rounds | 1 (a bug its own adversary found) | 0 |
+| Hidden acceptance tests | 17/17 | 17/17 |
+| Edge battery (written beforehand) | 13/13 | 13/13 |
+| Lines added | 426 | 411 |
+
+- **Unscored edge cases:** I probed both arms on cases the spec leaves open. Both rejected a stray brace past the expansion cap as `unbalanced brace`, and both count `{` inside `[...]`. They differ on `{,*.go}`. 0.9.1 rejects the empty first alternative, and 0.11.3 drops it. The spec allows either.
+- **Breaker hygiene:** 0.11.3's breaker left a 260 KB output file in `/tmp`. The breaker's definition now says scratch work goes in the run folder's `research/`.
+- **Result:** a tie on quality, with 0.11.3 about 1.5 times faster and using a third of the workers.
+
 ## What the benchmarks say so far
 
-- 0.11.1 never scored below the old protocol: equal or better on every hidden test and battery item, in 8 runs across 4 tasks in 2 languages (Node and Python). The old protocol had 6 runs.
-- It used a third to a half of the workers. Its wall clock was faster in every head-to-head pair: about 2.4 times on splitter, about 1.1 times on tasklog, and between 1.2 and 4.6 times on jobq, and about 1.9 times on invstore. The old protocol's cost grows with risk, because it adds verifiers, adversaries and mutation passes. 0.11.1's cost stays nearly flat.
+- 0.11.1 never scored below the old protocol: equal or better on every hidden test and battery item, in 10 runs across 5 tasks in 3 languages (Node, Python and Go, one of them on a real codebase). The old protocol had 7 runs.
+- It used a third to a half of the workers. Its wall clock was faster in every head-to-head pair: about 2.4 times on splitter, about 1.1 times on tasklog, and between 1.2 and 4.6 times on jobq, about 1.9 times on invstore and about 1.5 times on jrepglob. The old protocol's cost grows with risk, because it adds verifiers, adversaries and mutation passes. 0.11.1's cost stays nearly flat.
 - The main quality lever is the breaker and the reader. A single combined reviewer (0.11.0) or no review (solo) misses edge cases that a hostile-input pass catches.
-- A 0.11.1 run took about 7 to 10 minutes on every task here, including jobq. Roughly 2 minutes go to startup (reads and contract), about 3 to building, and about 3 to review. A solo agent finishes a well-specified small task in under a minute but misses edge cases when the spec leaves them open.
+- A 0.11.x run took about 7 to 12 minutes on every synthetic task, including jobq, and about 16 minutes on the real Go codebase. Roughly 2 minutes go to startup (reads and contract), about 3 to building, and about 3 to review. A solo agent finishes a well-specified small task in under a minute but misses edge cases when the spec leaves them open.
