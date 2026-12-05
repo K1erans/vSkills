@@ -84,3 +84,7 @@ scripts/sync-mattpocock.sh [ref]   # replaces vstack/mattpocock/
 ```
 
 After a pstack sync, compare the skill list the script prints with `vstack/reference/tiers.md`. Never edit `vstack/pstack/` or `vstack/mattpocock/` by hand, because the next sync replaces them. Put overrides in `vstack/reference/tiers.md` or in the tier skill that runs the bundled skill.
+
+## Benchmark a protocol change
+
+`bench/` holds a fixed task with hidden acceptance tests and an edge battery. Run an A/B of the current protocol against an older one before you commit a change. See `bench/README.md` for the steps and `docs/benchmarks.md` for past results.
