@@ -33,6 +33,7 @@ Splitting a task into parallel runs, and giving lanes that share a file their ow
 | Command | Use it to |
 |---|---|
 | `/vstack:main` | Start the development mode. Main grills you, writes the spec, and runs the work through an orchestrator. |
+| `/vstack:architecture` | Scan the codebase for shallow modules and leaky seams, pick one, and fix it as a run |
 | `/vstack:explain` | Ask how or why something in the code works, without starting a run |
 | `/vstack:catchup` | Catch up on open runs, this chat, or your recent work on a topic |
 | `/vstack:ketchup-video` | Get the same catch-up as a short subtitled video |
@@ -47,7 +48,7 @@ These are the only commands. The bundled skills below are read by the tiers and 
 |---|---|---|
 | `vstack/skills/`, `agents/`, `reference/`, `templates/` | The vstack mode itself | This repo |
 | `vstack/pstack/` | Lauren Tan (poteto)'s [pstack](https://github.com/cursor/plugins/tree/main/pstack): poteto-mode, its playbooks and principles, and the review and verification skills | Vendored unchanged from `cursor/plugins` at `harness/pstack/claude-code`. MIT. |
-| `vstack/mattpocock/` | Matt Pocock's [grilling, domain-modeling and to-spec](https://github.com/mattpocock/skills) | Vendored unchanged. MIT. |
+| `vstack/mattpocock/` | Matt Pocock's [grilling, domain-modeling, to-spec, codebase-design and improve-codebase-architecture](https://github.com/mattpocock/skills) | Vendored unchanged. MIT. |
 
 Each vendored folder has an `UPSTREAM` file that records the commit it came from.
 

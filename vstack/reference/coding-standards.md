@@ -22,7 +22,8 @@ Write code that meets these the first time. Review checks them.
 4. **Direct and boring over clever.** No brittle, ad-hoc or magic behavior. No generic mechanism that hides a simple data shape. No thin wrappers, identity abstractions or pass-through helpers that add indirection without clarity.
 5. **Explicit types and boundaries.** Avoid unneeded optionality, `unknown`, `any` and casts when a clearer type boundary is possible. Use typed models or shared contracts, not loose ad-hoc objects. Don't paper over an unclear invariant with a silent fallback. Make the boundary explicit.
 6. **Canonical layer, canonical helpers.** Put logic in the package, service or module that owns the concept. Don't leak feature logic into shared paths or implementation details through APIs. Reuse the codebase's existing utilities instead of writing near-duplicates.
-7. **Parallel and atomic where it's simpler.** Don't serialize independent work for no reason. Don't leave related updates able to half-apply. Skip micro-optimizations, but avoid orchestration that makes the code brittle.
+7. **Deep modules.** Put a lot of behavior behind a small interface, at a clean seam, testable through that interface. Apply the deletion test to a thin module: if deleting it would concentrate complexity, keep it; if it would only move complexity around, delete it. One adapter is a hypothetical seam, two is a real one, so don't add a seam for one implementation. Terms and depth guidance: `VSTACK/mattpocock/skills/codebase-design/SKILL.md`.
+8. **Parallel and atomic where it's simpler.** Don't serialize independent work for no reason. Don't leave related updates able to half-apply. Skip micro-optimizations, but avoid orchestration that makes the code brittle.
 
 ## Scope guard
 
@@ -46,7 +47,7 @@ The team of reviewers' standards lens applies this section to the diff. The revi
 - Did it add branching where an abstraction should exist? Are repeated conditionals signalling a missing model?
 - Is the logic in the right file and layer, or did it leak across a boundary?
 - Did a file grow past a healthy size?
-- Is each abstraction earning its keep, or is it just a wrapper?
+- Is each abstraction earning its keep, or is it just a wrapper? Does it pass the deletion test? Is each module deep, or is its interface nearly as complex as its implementation?
 - Did it add casts, optionality or ad-hoc shapes that hide the real invariant?
 - Is the orchestration more sequential or less atomic than it needs to be?
 

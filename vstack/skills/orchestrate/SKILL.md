@@ -67,7 +67,7 @@ Copy these into your todo list, then add the steps of the poteto-mode playbook t
 Pick the poteto-mode playbook. Name the data shape first. Write `contract.md` with:
 
 - the goal and the done-when, from the spec.
-- the shared contract every worker codes against: types, signatures, file formats and names.
+- the shared contract every worker codes against: types, signatures, file formats and names. Describe module structure in the terms of `VSTACK/mattpocock/skills/codebase-design/SKILL.md`, and prefer deep modules behind small interfaces.
 - the work items, each with its pattern from `patterns.md`. Builder + verifier is the default. Every run ends with a team of reviewers.
 - a file-ownership map in which every writable file has one owner, or is listed as shared by named worktree lanes with a merge order.
 - the dependency graph: for each work item, the items whose verified output it needs (`api: needs db`). Items with no inputs start at once. Cut items so the graph is wide and its chains are short.

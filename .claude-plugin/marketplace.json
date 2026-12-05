@@ -1,6 +1,6 @@
 {
   "name": "vskills",
-  "description": "vstack: a three-tier development mode. The main session grills you and writes the spec, one orchestrator per run dispatches workers. Bundles pstack and three Matt Pocock skills.",
+  "description": "vstack: a three-tier development mode. The main session grills you and writes the spec, one orchestrator per run dispatches workers. Bundles pstack and five Matt Pocock skills.",
   "owner": {
     "name": "K1erans"
   },
@@ -8,7 +8,7 @@
     {
       "name": "vstack",
       "source": "./vstack",
-      "description": "Three-tier development mode. Type /vstack:main and spec the work; an orchestrator runs workers and reports back. Also ships /vstack:explain, /vstack:catchup, /vstack:ketchup-video, /vstack:learn and /vstack:setup. Bundles pstack and Matt Pocock's grilling, domain-modeling and to-spec as libraries."
+      "description": "Three-tier development mode. Type /vstack:main and spec the work; an orchestrator runs workers and reports back. Also ships /vstack:architecture, /vstack:explain, /vstack:catchup, /vstack:ketchup-video, /vstack:learn and /vstack:setup. Bundles pstack and Matt Pocock's grilling, domain-modeling, to-spec, codebase-design and improve-codebase-architecture as libraries."
     }
   ]
 }

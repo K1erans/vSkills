@@ -115,7 +115,7 @@ The orchestrator picks a pattern for each work item. Patterns combine, and every
 `vstack/reference/coding-standards.md` is the bar for code in every run. It's adapted from Cursor's thermo-nuclear code quality review (MIT). It applies in three places:
 
 - **Framing:** the orchestrator writes a Standards section into the contract. The spec's constraints come first, then the repo's own rules (CLAUDE.md, AGENTS.md, CONTRIBUTING, lint, format and type configs), then the patterns in nearby code. `coding-standards.md` fills the gaps.
-- **Writing:** every brief points builders at that section and the file. The rules include: look for a simpler shape first, keep files under 1,000 lines, no special-case branches in unrelated flows, direct code over clever code, explicit types and boundaries, logic in the layer that owns it, and parallel, atomic flows.
+- **Writing:** every brief points builders at that section and the file. The rules include: look for a simpler shape first, keep files under 1,000 lines, no special-case branches in unrelated flows, direct code over clever code, explicit types and boundaries, logic in the layer that owns it, deep modules, and parallel, atomic flows.
 - **Review:** a standards lens on the team of reviewers quotes the line and the rule it breaks for each finding. Its blocking findings get fixed unless the orchestrator records a reason.
 
 A big restructuring that reaches outside the spec doesn't happen quietly. It comes to you as a question, because scope is your call.
@@ -139,6 +139,7 @@ You never have to open these. Main relays what you need.
 
 ## The other commands
 
+- **`/vstack:architecture`** looks for places where the codebase's structure causes friction: shallow modules, leaky seams, code that's hard to test. It runs Matt Pocock's improve-codebase-architecture: hot spots from git history, then a visual report of opportunities shown in the thread, each with a before and after. You pick one, it grills you through it using codebase-design's terms (module, interface, depth, seam, adapter, leverage, locality), then it carries on as `/vstack:main`: spec, your go, a run.
 - **`/vstack:explain`** answers "how does X work" (pstack's how), "why is X like this" (why), or "help me understand X" (teach). It is read-only and starts no run.
 - **`/vstack:catchup`** covers open runs and this chat by default, or your recent work on a topic (pstack's ketchup and recall). It ends with everything waiting on you.
 - **`/vstack:ketchup-video`** gives the same catch-up as a short subtitled video of slides, built with SVG, `rsvg-convert` and `ffmpeg`. It saves to `C:\Users\krkea\Videos\<Project>\`.
@@ -161,4 +162,4 @@ After editing, bump the plugin version and update the plugin, as the [README](..
 
 ## Credits
 
-pstack is by Lauren Tan (poteto), MIT, from [cursor/plugins](https://github.com/cursor/plugins/tree/main/pstack). The grilling, domain-modeling and to-spec skills are by Matt Pocock, MIT, from [mattpocock/skills](https://github.com/mattpocock/skills).
+pstack is by Lauren Tan (poteto), MIT, from [cursor/plugins](https://github.com/cursor/plugins/tree/main/pstack). The grilling, domain-modeling, to-spec, codebase-design and improve-codebase-architecture skills are by Matt Pocock, MIT, from [mattpocock/skills](https://github.com/mattpocock/skills).

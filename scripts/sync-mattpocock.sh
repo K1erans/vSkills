@@ -8,7 +8,7 @@ set -euo pipefail
 ref="${1:-main}"
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 dest="$root/vstack/mattpocock"
-skills=(productivity/grilling engineering/domain-modeling engineering/to-spec)
+skills=(productivity/grilling engineering/domain-modeling engineering/to-spec engineering/codebase-design engineering/improve-codebase-architecture)
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
