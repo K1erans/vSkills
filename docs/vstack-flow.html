@@ -65,8 +65,8 @@ body{margin:0 auto;padding:16px;max-width:1100px;background:var(--background);co
   <path class="e" style="stroke:var(--chart-4)" marker-end="url(#aq)" d="M147,498 L178,498"/>
   <path class="e" style="stroke:var(--chart-4)" marker-end="url(#aq)" d="M392,470 C420,470 412,360 435,358"/><text class="lbl" x="398" y="420" style="fill:var(--chart-4)">resumes</text>
   <!-- no branch -->
-  <path class="e" marker-end="url(#a)" d="M552,526 L552,568"/><text class="lbl" x="560" y="552">no · all waves in</text>
-  <path class="e d" marker-end="url(#a)" d="M552,540 L428,540 L428,378 L435,378"/><text class="lbl" x="433" y="534">next wave</text>
+  <path class="e" marker-end="url(#a)" d="M552,526 L552,568"/><text class="lbl" x="560" y="552">no · all work verified</text>
+  <path class="e d" marker-end="url(#a)" d="M552,540 L428,540 L428,378 L435,378"/><text class="lbl" x="433" y="534">more ready work</text>
   <path class="e" marker-end="url(#a)" d="M667,584 L716,584"/><path class="e" marker-end="url(#a)" d="M716,600 L669,600"/>
   <path class="e" marker-end="url(#a)" d="M552,614 L552,640"/>
   <path class="e" marker-end="url(#a)" d="M435,664 L394,664"/><text class="lbl" x="414" y="656" text-anchor="middle">DONE</text>
@@ -82,20 +82,20 @@ body{margin:0 auto;padding:16px;max-width:1100px;background:var(--background);co
   <!-- main -->
   <rect class="box m" x="180" y="118" width="210" height="52" rx="8"/><text class="t" x="285" y="136" text-anchor="middle">Grill with docs</text><text class="s" x="285" y="150" text-anchor="middle">facts via explorer subagents</text><text class="s" x="285" y="163" text-anchor="middle">GLOSSARY.md + ADRs updated live</text>
   <rect class="box m" x="180" y="196" width="210" height="44" rx="8"/><text class="t" x="285" y="215" text-anchor="middle">Write spec.md</text><text class="s" x="285" y="230" text-anchor="middle">Matt's to-spec + run fields</text>
-  <rect class="box m" x="180" y="270" width="210" height="44" rx="8"/><text class="t" x="285" y="289" text-anchor="middle">Dispatch orchestrator</text><text class="s" x="285" y="304" text-anchor="middle">then gives you a /compact line</text>
+  <rect class="box m" x="180" y="270" width="210" height="44" rx="8"/><text class="t" x="285" y="289" text-anchor="middle">Dispatch orchestrator(s)</text><text class="s" x="285" y="304" text-anchor="middle">one per independent part · /compact</text>
   <rect class="box q" x="180" y="462" width="212" height="52" rx="8"/><text class="t" x="286" y="480" text-anchor="middle">Relay to you</text><text class="s" x="286" y="494" text-anchor="middle">where it stands · decisions</text><text class="s" x="286" y="507" text-anchor="middle">made for you · questions</text>
   <rect class="box m" x="180" y="642" width="212" height="46" rx="8"/><text class="t" x="286" y="662" text-anchor="middle">Re-check one thing</text><text class="s" x="286" y="677" text-anchor="middle">tests, diff or PR checks</text>
 
   <!-- orchestrator -->
-  <rect class="box o" x="437" y="268" width="230" height="48" rx="8"/><text class="t" x="552" y="287" text-anchor="middle">Frame the run</text><text class="s" x="552" y="303" text-anchor="middle">spec → contract · pattern per item</text>
-  <rect class="box o" x="437" y="344" width="230" height="44" rx="8"/><text class="t" x="552" y="363" text-anchor="middle">Dispatch a wave</text><text class="s" x="552" y="378" text-anchor="middle">workers that can start now</text>
+  <rect class="box o" x="437" y="268" width="230" height="48" rx="8"/><text class="t" x="552" y="287" text-anchor="middle">Frame the run</text><text class="s" x="552" y="303" text-anchor="middle">contract · dependency graph · patterns</text>
+  <rect class="box o" x="437" y="344" width="230" height="44" rx="8"/><text class="t" x="552" y="363" text-anchor="middle">Start all ready work</text><text class="s" x="552" y="378" text-anchor="middle">graph in T3 · rolling waves elsewhere</text>
   <polygon class="box q" points="552,450 640,488 552,526 464,488"/><text class="t" x="552" y="485" text-anchor="middle">Question</text><text class="t" x="552" y="500" text-anchor="middle">for you?</text>
   <rect class="box o" x="437" y="568" width="230" height="46" rx="8"/><text class="t" x="552" y="587" text-anchor="middle">Review, then fix</text><text class="s" x="552" y="602" text-anchor="middle">judges findings, sends fixes out</text>
   <rect class="box o" x="437" y="640" width="230" height="48" rx="8"/><text class="t" x="552" y="659" text-anchor="middle">Prove and deliver</text><text class="s" x="552" y="675" text-anchor="middle">"verify with" on the real thing</text>
 
   <!-- workers -->
   <rect class="box w" x="720" y="325" width="220" height="40" rx="8"/><text class="t" x="732" y="342">1 · Builder + verifier</text><text class="s" x="732" y="357">a fresh verifier tries to break it</text>
-  <rect class="box w" x="720" y="375" width="220" height="40" rx="8"/><text class="t" x="732" y="392">2 · Split into lanes</text><text class="s" x="732" y="407">parallel, files don't overlap</text>
+  <rect class="box w" x="720" y="375" width="220" height="40" rx="8"/><text class="t" x="732" y="392">2 · Split into lanes</text><text class="s" x="732" y="407">parallel · shared files get worktrees</text>
   <rect class="box w" x="720" y="425" width="220" height="40" rx="8"/><text class="t" x="732" y="442">3 · Best of N</text><text class="s" x="732" y="457">N tries, a check picks one</text>
   <path class="e" marker-end="url(#a)" d="M700,395 L718,395"/>
   <rect class="box w" x="720" y="568" width="220" height="46" rx="8"/><text class="t" x="732" y="587">4 · Team of reviewers</text><text class="s" x="732" y="603">correctness · contract · breakage · trim</text>

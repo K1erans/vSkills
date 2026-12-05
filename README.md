@@ -12,6 +12,18 @@ Everything you need from a run comes back to the main thread.
 
 An interactive version of the chart is in [`docs/vstack-flow.html`](docs/vstack-flow.html). The full walkthrough is in [`docs/guide.md`](docs/guide.md).
 
+## Parallel by default
+
+vstack runs as much at once as the work allows:
+
+- Independent parts of a spec become separate runs.
+- Lanes that share a file get their own worktrees.
+- In T3, each item starts the moment its inputs are verified.
+
+![Waves vs dependency graph](docs/waves-vs-graph.png)
+
+The same five items take 37 minutes in waves and 31 as a dependency graph. See [Parallelism](docs/guide.md#parallelism) in the guide for every level.
+
 ## Commands
 
 | Command | Use it to |

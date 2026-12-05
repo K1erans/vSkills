@@ -40,7 +40,7 @@ Main shows you a summary of up to 10 lines, with one line per run for a split. Y
 
 ### 3. Dispatch and compact (main)
 
-Main starts one orchestrator, with a three-line kickoff that points at the run folder. The run uses a worktree only when something else writes to the same checkout. Main then gives you a `/compact` line to paste, because the spec now holds the conversation.
+Main starts one orchestrator per run, with a short kickoff that names the run folder and the substrate (`t3` or `claude-code`). For a split, it starts every run's orchestrator at once, each in its own worktree. A single run uses a worktree only when something else writes to the same checkout. Main then gives you a `/compact` line to paste, because the spec now holds the conversation.
 
 ### 4. Frame, brief and build (orchestrator)
 
@@ -48,13 +48,9 @@ The orchestrator reads pstack's poteto-mode in full and works under it. That mea
 
 It then:
 
-1. **Frames:** writes `contract.md` with the shared types and interfaces, the work items and the pattern for each, one owner per writable file, the checks, and the worker roster.
+1. **Frames:** writes `contract.md`. It holds the shared types and interfaces, the work items with a pattern for each, and the dependency graph (`api: needs db`). It also gives one owner per writable file, or a shared file with its worktree lanes and merge order, plus the checks and the worker roster.
 2. **Briefs:** writes one self-contained brief per worker, naming the skills that apply, such as tdd or typescript-best-practices.
-3. **Builds:** dispatches workers along the contract's dependency graph. Every worker first reads pstack's `worker.md`.
-   - **In T3:** workers run in the background. Each item starts the moment its inputs are verified, and each verifier starts the moment its builder finishes. There are no waves.
-   - **In plain Claude Code:** a subagent orchestrator isn't told when its background workers finish (tested), so it runs rolling waves instead. Each wave is everything that can start now: the verifiers for builders that just landed, plus every builder whose inputs are now verified.
-
-   [`waves-vs-graph.html`](waves-vs-graph.html) shows the difference on the same five items: 37 minutes as waves, 31 as a graph. Before any wave that uses worktrees, the orchestrator commits a checkpoint, because a worktree starts from the last commit. At delivery the checkpoints become whatever the spec asked for: uncommitted changes or clean commits.
+3. **Builds:** starts all ready work along the dependency graph (see [Parallelism](#parallelism)). Every worker first reads pstack's `worker.md`. Before starting a worktree worker, the orchestrator commits a checkpoint of the verified files, because a worktree starts from the last commit. At delivery, the checkpoints become whatever the spec asked for: uncommitted changes or clean commits.
 
 ### 5. Questions come up as they arise
 
@@ -79,6 +75,24 @@ The orchestrator returns `DONE`, or `FAILED` with evidence. On `DONE`, main re-r
 
 While a run works, you can talk to main about anything. "How's it going?" gets an answer from the run's ledger. A new requirement goes to the orchestrator as a directive.
 
+## Parallelism
+
+vstack runs as much in parallel as the work allows, at every level:
+
+| Level | What runs at once |
+|---|---|
+| Grilling | Explorer subagents look up facts while main keeps asking the questions that don't depend on them. |
+| Runs | A spec whose parts share no files, no interfaces and no order becomes several runs, one orchestrator each, in separate worktrees. Main merges their branches at the end. |
+| Lanes | Builders work in parallel. Lanes that need the same file each get a worktree instead of queueing, and the orchestrator merges them in a set order. |
+| Dispatch | In T3, each item starts the moment its inputs are verified, and each verifier starts the moment its builder finishes. In plain Claude Code, rolling waves start everything that's ready at once. |
+| Review | The team of reviewers runs together, alongside the orchestrator's own checks. |
+
+The dispatch difference comes from a test. A T3 orchestrator is told as each background worker finishes. A plain Claude Code subagent isn't: its workers' notices go to the main session. Here is the same five-item run both ways:
+
+![Waves vs dependency graph](waves-vs-graph.png)
+
+The graph wins on chains (db → api → e2e here), because each step starts as soon as the last is verified, instead of waiting for the slowest worker in a wave. With no dependencies, both finish together. The interactive version is [`waves-vs-graph.html`](waves-vs-graph.html).
+
 ## Orchestration patterns
 
 The orchestrator picks a pattern for each work item. Patterns combine, and every run ends with pattern 4. The full rules are in `vstack/reference/patterns.md`.
@@ -86,7 +100,7 @@ The orchestrator picks a pattern for each work item. Patterns combine, and every
 | Pattern | When | How |
 |---|---|---|
 | 1. Builder + verifier | The default. Required for logic, data, security and concurrency. | A fresh verifier sees only the diff, the contract and the done-when, and tries to break the change. Big diffs get pstack's interrogate panel instead. |
-| 2. Split into lanes | The work splits into parts, even when some parts touch the same file | Parallel builders in one wave. Lanes with separate files share the checkout. Lanes that share a file each get a worktree, and the orchestrator merges them in a set order. |
+| 2. Split into lanes | The work splits into parts, even when some parts touch the same file | Parallel builders. Lanes with separate files share the checkout. Lanes that share a file each get a worktree, and the orchestrator merges them in a set order. |
 | 3. Best of N | One hard piece with an objective check: a flaky fix, a perf target, a tricky parser | N builders get the same brief in separate worktrees. The check picks the winner, and the rest are discarded. |
 | 4. Team of reviewers | Every run, after integration | One lens per reviewer: correctness, contract fit, blast radius, minimalism. Security or performance lenses are added when relevant. |
 
