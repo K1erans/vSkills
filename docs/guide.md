@@ -108,7 +108,17 @@ The orchestrator picks a pattern for each work item. Patterns combine, and every
 | 1. Builder + verifier | The default. Required for logic, data, security and concurrency. | A fresh verifier sees only the diff, the contract and the done-when, and tries to break the change. Big diffs get pstack's interrogate panel instead. |
 | 2. Split into lanes | The work splits into parts, even when some parts touch the same file | Parallel builders. Lanes with separate files share the checkout. Lanes that share a file each get a worktree, and the orchestrator merges them in a set order. |
 | 3. Best of N | One hard piece with an objective check: a flaky fix, a perf target, a tricky parser | N builders get the same brief in separate worktrees. The check picks the winner, and the rest are discarded. |
-| 4. Team of reviewers | Every run, after integration | One lens per reviewer: correctness, contract fit, blast radius, minimalism. Security or performance lenses are added when relevant. |
+| 4. Team of reviewers | Every run, after integration | One lens per reviewer: correctness, contract fit, blast radius, standards, minimalism. Security or performance lenses are added when relevant. |
+
+## Coding standards
+
+`vstack/reference/coding-standards.md` is the bar for code in every run. It's adapted from Cursor's thermo-nuclear code quality review (MIT). It applies in three places:
+
+- **Framing:** the orchestrator writes a Standards section into the contract. The spec's constraints come first, then the repo's own rules (CLAUDE.md, AGENTS.md, CONTRIBUTING, lint, format and type configs), then the patterns in nearby code. `coding-standards.md` fills the gaps.
+- **Writing:** every brief points builders at that section and the file. The rules include: look for a simpler shape first, keep files under 1,000 lines, no special-case branches in unrelated flows, direct code over clever code, explicit types and boundaries, logic in the layer that owns it, and parallel, atomic flows.
+- **Review:** a standards lens on the team of reviewers quotes the line and the rule it breaks for each finding. Its blocking findings get fixed unless the orchestrator records a reason.
+
+A big restructuring that reaches outside the spec doesn't happen quietly. It comes to you as a question, because scope is your call.
 
 ## The run folder
 
@@ -142,6 +152,7 @@ You never have to open these. Main relays what you need.
 | How main grills, specs or relays | `vstack/skills/main/SKILL.md` |
 | How the orchestrator runs | `vstack/skills/orchestrate/SKILL.md` |
 | The patterns | `vstack/reference/patterns.md` |
+| The coding standards | `vstack/reference/coding-standards.md` |
 | Which bundled skill each tier runs, and overrides of bundled skills | `vstack/reference/tiers.md` |
 | The spec or ledger layout | `vstack/templates/spec.md`, `vstack/templates/coordinator.md` |
 | Models | `/vstack:setup`, or the two rule files directly |

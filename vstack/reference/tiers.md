@@ -65,6 +65,7 @@ How poteto-mode is used: the orchestrator is the agent that "receives `/poteto-m
 | Runs longer than one sitting | `show-me-your-work` |
 | Any performance number before it's reported | `benchmark-checklist` |
 | A verification harness the repo lacks or that has drifted | `create-verification-skill`, `maintain-verification-skill`, `create-formal-verification-skill`, `maintain-formal-verification-skill` |
+| The contract's Standards section, and the reviewers' standards lens | `VSTACK/reference/coding-standards.md` |
 | Commits and PRs | `poteto-mode/playbooks/opening-a-pr.md`. `babysit` and `shipping` only when the spec's autonomy line grants them. |
 
 ### Tier 3: workers
@@ -74,6 +75,7 @@ The orchestrator names the paths that apply in each brief. Every brief names `wo
 | When | Read and follow |
 |---|---|
 | Every worker | `poteto-mode/worker.md` |
+| Every builder | The contract's Standards section, then `VSTACK/reference/coding-standards.md` |
 | A bug with a cheap local test target | `tdd` |
 | Any `.ts` or `.tsx` file | `typescript-best-practices` |
 | Docs, a README, a PR body or a commit message | `technical-writing`, then `unslop` |

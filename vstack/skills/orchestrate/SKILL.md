@@ -71,7 +71,8 @@ Pick the poteto-mode playbook. Name the data shape first. Write `contract.md` wi
 - the work items, each with its pattern from `patterns.md`. Builder + verifier is the default. Every run ends with a team of reviewers.
 - a file-ownership map in which every writable file has one owner, or is listed as shared by named worktree lanes with a merge order.
 - the dependency graph: for each work item, the items whose verified output it needs (`api: needs db`). Items with no inputs start at once. Cut items so the graph is wide and its chains are short.
-- the checks: build, tests, lint and the spec's "Verify with", tested at the seams the spec's Testing decisions name.
+- a Standards section: the spec's Constraints, the repo's own rules, and the patterns in the surrounding code, in the order `VSTACK/reference/coding-standards.md` gives under "Which rules win". An `Explore` subagent on the `explorers` line collects the repo's rules from `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING` and the linter, formatter and type-checker configs, plus a few files near the change that show its conventions.
+- the checks: build, tests, lint, format, type-check, and the spec's "Verify with", tested at the seams the spec's Testing decisions name.
 - the worker roster: id, work item, role, model.
 
 A fork under "Orchestrator may settle" that changes the contract gets settled before fan-out: by best of N when an objective check decides, by pstack's prototype playbook (`PSTACK/skills/poteto-mode/playbooks/prototype.md`) when a quick build answers it. Then create `COORDINATOR.md` with the work items under In progress.
@@ -84,6 +85,7 @@ Write one `briefs/<id>.md` per worker. Size each slice so one worker finishes it
 Goal: <the run's goal, in one line>
 Your slice: <what to build>. You may write only: <files>.
 Contract: RUN/contract.md. Code against it. If it's wrong, don't change it. Say so in your report.
+Standards: the Standards section of RUN/contract.md, then VSTACK/reference/coding-standards.md. If you see a bigger restructuring beyond your files, describe it in your report and don't make it.
 Skills: <absolute paths of the pstack skills that apply, e.g. PSTACK/skills/tdd/SKILL.md>
 Verify: <commands for this slice>
 Report: write RUN/reports/<id>.md, then reply in at most 10 lines: PASS, ISSUES or BLOCKED; files changed; checks run, with results; anything the contract got wrong; questions only the user can answer.

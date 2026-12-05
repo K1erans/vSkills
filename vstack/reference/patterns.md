@@ -14,7 +14,7 @@ orchestrator --+--> 3. best of N:          N builders, same brief --> checks pic
 | 1. Builder + verifier | Anything a user would hit. Required for logic, data, security and concurrency. The default. | interrogate, for big diffs |
 | 2. Split into lanes | The work splits into parts whose files don't overlap | swarm, for checks across many slices |
 | 3. Best of N | One hard-to-get-right piece with an objective check: a flaky fix, a perf target, a tricky parser. Also what poteto-mode's "bakeoff" means here. | replaces arena |
-| 4. Team of reviewers | Every run, after integration and before delivery | interrogate, blast-radius, no-comments |
+| 4. Team of reviewers | Every run, after integration and before delivery | interrogate, blast-radius, no-comments, `coding-standards.md` |
 
 Models come from `~/.claude/rules/vstack-models.md` (`builders`, `reviewers`, `mechanical`) and `~/.claude/rules/pstack-models.md` (`interrogate reviewers`, `swarm workers`). Never run a role above its line.
 
@@ -54,6 +54,7 @@ Runs once on the integrated result, after every lane is in and before delivery. 
    - **Correctness:** try to break it end to end.
    - **Contract fit:** does it match `contract.md` and the spec's done-when, user stories and scope?
    - **Blast radius:** what outside the diff could this break? Follows `PSTACK/skills/blast-radius/SKILL.md`.
+   - **Standards:** apply the Review section of `VSTACK/reference/coding-standards.md` against the contract's Standards section. Its blocking findings are fix items unless you record a justification. A restructuring outside the spec's scope follows that file's scope guard.
    - **Minimalism:** what can be deleted? Run `PSTACK/skills/no-comments/SKILL.md`, which spawns `vstack:comment-sicko`, as part of this lens.
    - Add **security** or **performance** when the change touches auth, input handling, secrets, or a hot path.
 3. For a large or contested diff (200 or more lines, or 5 or more files), replace the correctness and contract lenses with `PSTACK/skills/interrogate/SKILL.md`.
