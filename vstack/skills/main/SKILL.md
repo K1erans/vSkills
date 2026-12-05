@@ -46,6 +46,7 @@ Write the spec per `MATT/skills/to-spec/SKILL.md`, with these changes:
 
 - The spec is a Markdown file, `RUN/spec.md`, written from `VSTACK/templates/spec.md`. Skip to-spec's issue tracker and label steps.
 - Don't interview again. Do keep to-spec's one check: confirm the test seams with the user.
+- Start part 2 from the `vstack` section of the repo's `CLAUDE.md`, written by `/vstack:setup`: its commands seed "Verify with" and its leave-alone paths go into Constraints. The deliverable defaults to uncommitted changes and autonomy to no pushing, unless the user said otherwise while grilling. If the repo has no such section, suggest `/vstack:setup` once, in one line, and carry on.
 - Part 1 is to-spec's template. Part 2 holds what the orchestrator needs: done-when, verify-with, forks it may settle, what's reserved for the user, constraints, deliverable and autonomy. Fill both from the grilling. Leave no blank the orchestrator would have to ask about.
 
 **Split into parallel runs when you can.** Several runs side by side finish sooner than one long run. Split the work into one run per part when every part can be built, verified and delivered on its own: no file that two parts write, no type or interface that one part defines and another consumes, and no order between them. A small interface that grilling fixed can be shared: put it in each spec as a decision. When parts are tangled, keep one run, and the orchestrator will use lanes inside it.

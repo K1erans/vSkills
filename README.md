@@ -38,7 +38,7 @@ Splitting a task into parallel runs, and giving lanes that share a file their ow
 | `/vstack:catchup` | Catch up on open runs, this chat, or your recent work on a topic |
 | `/vstack:ketchup-video` | Get the same catch-up as a short subtitled video |
 | `/vstack:learn` | Turn what a run taught into skill edits, repo guards and saved preferences |
-| `/vstack:setup` | Pick the models for every tier |
+| `/vstack:setup` | Pick the models, make sure the repo is ready to work in, and write its `vstack` section in CLAUDE.md, in one pass |
 
 These are the only commands. The bundled skills below are read by the tiers and never appear in your menu.
 

@@ -1,40 +1,30 @@
 ---
 name: setup
-description: Pick the models and reasoning budget for every vstack tier and pstack role. Writes ~/.claude/rules/vstack-models.md and ~/.claude/rules/pstack-models.md together, keeping the user's own comment lines. Replaces pstack's setup-pstack. Use for /vstack:setup.
+description: Set up vstack in one pass. Picks the models for every tier and pstack role, makes sure the current repo is ready to be worked in, and writes a vstack section in its CLAUDE.md with the repo's commands, standards and paths to leave alone. Use for /vstack:setup.
 disable-model-invocation: true
 ---
 
 # Setup
 
-Write the two always-loaded model rules that every tier reads. Claude Code loads every `.md` in `~/.claude/rules/` into new sessions, so changes apply to new chats only.
+`VSTACK` is two folders above this file. `PSTACK` is `VSTACK/pstack`. Read `PSTACK/docs/harness/claude-code.md` and `VSTACK/reference/tiers.md` once per session.
 
-`VSTACK` is two folders above this file. `PSTACK` is `VSTACK/pstack`. Read `PSTACK/docs/harness/claude-code.md`, including its setup-pstack section, `VSTACK/reference/tiers.md`, and `PSTACK/skills/setup-pstack/SKILL.md` for its budget ladder and role list. Its questions and write step are replaced by the ones below.
+One pass, three steps, one question round. Re-running it is safe: every step either finds its work done or redoes it the same way. Setup never changes code, tooling or config. The only files it writes are the two model rules and the repo's `vstack` section.
 
-## 1. Detect and load
+Start step 2's explorer at the same time as step 1's question, so detection runs while the user picks models.
 
-1. The available models are the `model` values the `Agent` tool schema lists, each with an effort from its `effort` values.
-2. Read both rule files if they exist. Keep every comment line the user wrote that isn't one of the generated header lines below. These hold constraints such as "Claude only" or "don't raise a role above its line", and they bind your choices: never propose a value that breaks one.
+## 1. Models
 
-## 2. Choose
+Claude Code loads every `.md` in `~/.claude/rules/` into new sessions, so model changes apply to new chats only.
 
-Ask one AskUserQuestion with up to three questions, current values marked:
+1. The available models are the `model` values the `Agent` tool schema lists, each with an effort from its `effort` values. Read `PSTACK/skills/setup-pstack/SKILL.md` for its budget ladder and role list. Its questions and write step are replaced by this one.
+2. Read `~/.claude/rules/vstack-models.md` and `~/.claude/rules/pstack-models.md` if they exist. Keep every comment line the user wrote that isn't a generated header line below. Those comments hold constraints such as "Claude only" or "don't raise a role above its line", and they bind your choices: never offer a value that breaks one.
+3. Ask one AskUserQuestion with three questions. When the files exist, the first option of each is "Keep current", with the current value in its label:
+   - **Budget:** `large — xhigh`, `medium — high`, `small — medium`. It moves every role's effort per setup-pstack step 3(b). No role goes above `xhigh`.
+   - **Orchestrator:** the model for tier two. Recommend `opus xhigh`.
+   - **Workers:** builders and reviewers on one model, or split. Recommend `sonnet` at the budget's effort.
+4. If every answer is "Keep current", write nothing. Otherwise overwrite each file whole, so re-runs give the same result:
 
-1. **Budget:** `large — xhigh`, `medium — high`, `small — medium`. It moves every role's effort per setup-pstack step 3(b). No role goes above `xhigh`.
-2. **Orchestrator:** the model for tier two. Recommend `opus xhigh`.
-3. **Workers:** builders and reviewers on one model, or split. Recommend `sonnet` at the budget's effort.
-
-Then build both tables:
-
-- `vstack-models.md` roles: `orchestrator`, `builders`, `reviewers`, `explorers`, `mechanical`. Defaults are in the orchestrate skill's Models section.
-- `pstack-models.md` roles: the ones setup-pstack step 5 lists, mapped with the adapter. With only Claude models configured, a panel's other-vendor seat becomes a Claude entry. vstack doesn't run arena, so its lines only matter outside vstack.
-
-Show both tables, then confirm with AskUserQuestion: accept, or change named roles.
-
-## 3. Write
-
-Overwrite each file whole, so re-runs give the same result.
-
-`~/.claude/rules/vstack-models.md`:
+`~/.claude/rules/vstack-models.md` (roles and defaults are in the orchestrate skill's Models section):
 
 ```
 # vstack tier models. One line per role: <alias> <effort>. Aliases: opus, sonnet, haiku, fable. All roles run on the native Agent tool.
@@ -47,7 +37,7 @@ explorers: ...
 mechanical: ...
 ```
 
-`~/.claude/rules/pstack-models.md`:
+`~/.claude/rules/pstack-models.md` (roles from setup-pstack step 5, mapped with the adapter; with only Claude models configured, a panel's other-vendor seat becomes a Claude entry):
 
 ```
 # pstack model configuration. One line per role. Delete a line to fall back to the skill default.
@@ -58,6 +48,61 @@ mechanical: ...
 <one line per role, as setup-pstack step 5>
 ```
 
-## 4. Report
+## 2. Repo ready
 
-List what changed per role, old to new. Say that new chats pick it up, and that the current chat keeps the old values.
+Find the repo root with `git rev-parse --show-toplevel`. If this isn't a git repo, finish step 1, say that the repo steps were skipped, and stop.
+
+Send one `Explore` subagent on the `explorers` line of `~/.claude/rules/vstack-models.md` to report, with a path for every claim:
+
+- **Stack:** languages, frameworks, package manager, monorepo layout and workspaces.
+- **Commands:** install, build, test, a fast test subset if one exists, lint, format check, type-check, and how to run the app or CLI for a real check. Take them from `package.json` scripts, `Makefile`, `justfile`, `pyproject.toml`, `Cargo.toml`, `go.mod`, task runners and CI config, preferring what CI runs.
+- **Standards:** `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING`, style guides, and linter, formatter and type-checker configs, each summarized in a line.
+- **Paths to leave alone:** generated code, vendored folders, lockfiles, migrations that must not be edited, anything a doc marks hands-off.
+- **Domain docs:** `GLOSSARY.md` or `GLOSSARY-MAP.md`, and `docs/adr/`, or where ADRs live if elsewhere.
+
+Then make sure the repo can be worked in:
+
+- **Dependencies.** If the stack has an install step and its output is missing (no `node_modules`, no virtualenv, and so on), run the install command from the lockfile, such as `npm ci`, `pnpm install --frozen-lockfile`, `uv sync` or `cargo fetch`. Never add, upgrade or remove a dependency. If the install fails, report it and carry on.
+- **Working tree.** Report uncommitted changes and the current branch in one line. Don't touch them.
+
+Don't run the build or tests. The orchestrator runs the checks on the base commit at the start of every run, which is fresher than anything setup could record.
+
+## 3. Write the vstack section
+
+Write the section between markers in the repo-root `CLAUDE.md`, creating the file if it's missing. On a re-run, replace only what's between the markers and leave the rest of the file untouched. If the repo keeps its agent instructions in `AGENTS.md` and has no `CLAUDE.md`, create `CLAUDE.md` with the line `@AGENTS.md` above the markers, so both stay in use.
+
+```
+<!-- vstack:begin -->
+## vstack
+
+Read by /vstack:main and the vstack orchestrator. Rewrite with /vstack:setup.
+
+### Commands
+| Purpose | Command |
+|---|---|
+| Install | `<cmd>` |
+| Build | `<cmd>` |
+| Test | `<cmd>` |
+| Fast tests | `<cmd>` |
+| Lint | `<cmd>` |
+| Format check | `<cmd>` |
+| Type-check | `<cmd>` |
+| Run for real | `<how to start the app or CLI and see the change>` |
+
+### Standards
+- <the repo's own rules, one line each, with the file they come from>
+- Where this repo is silent, vstack's coding standards apply.
+
+### Leave alone
+- <path>: <why>
+
+### Domain docs
+Glossary: `<path>`. ADRs: `<path>`. Created when the first term or decision settles.
+<!-- vstack:end -->
+```
+
+Drop a Commands row the repo has no command for. Don't create an empty `GLOSSARY.md` or `docs/adr/`: Matt Pocock's domain-modeling creates them the first time a term or decision settles.
+
+## Report
+
+At most 10 lines: the model changes per role (old to new, or "kept"), whether dependencies were installed, the working-tree line, and the diff of `CLAUDE.md`. Say that new chats pick up the model changes. Then offer to commit the section in one line, because a run in a worktree starts from the last commit and won't see it otherwise.

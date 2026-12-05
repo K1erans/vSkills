@@ -144,7 +144,12 @@ You never have to open these. Main relays what you need.
 - **`/vstack:catchup`** covers open runs and this chat by default, or your recent work on a topic (pstack's ketchup and recall). It ends with everything waiting on you.
 - **`/vstack:ketchup-video`** gives the same catch-up as a short subtitled video of slides, built with SVG, `rsvg-convert` and `ffmpeg`. It saves to `C:\Users\krkea\Videos\<Project>\`.
 - **`/vstack:learn`** turns lessons from a run or chat into fixes, and asks for your approval before it edits anything. Tier mistakes become edits to vstack. Repeated agent mistakes in a repo become guards there, run as a vstack run (pstack's correct). Your working preferences go to `~/.claude/rules/vstack-prefs.md`.
-- **`/vstack:setup`** writes `~/.claude/rules/vstack-models.md` (tier models) and `~/.claude/rules/pstack-models.md` (pstack panels) together. It keeps your own comment lines.
+- **`/vstack:setup`** does everything in one pass, with one question round:
+  1. **Models.** It asks your budget, orchestrator model and worker model, with "keep current" offered first. It writes `~/.claude/rules/vstack-models.md` (tier models) and `~/.claude/rules/pstack-models.md` (pstack panels) together, and keeps your own comment lines.
+  2. **Repo ready.** It detects the stack, commands, standards, paths to leave alone, and where the glossary and ADRs live. It installs dependencies from the lockfile if they're missing, and reports uncommitted changes. It doesn't run the build or tests: the orchestrator does that on the base commit at the start of every run.
+  3. **The `vstack` section.** It writes a marked section in the repo's `CLAUDE.md` with the commands, the repo's standards, paths to leave alone and the domain-doc locations. Main seeds every spec from it, and the orchestrator takes its checks from it. Then it offers to commit the section.
+
+  Setup never changes code, tooling or config.
 
 ## Where things live
 

@@ -30,7 +30,7 @@ The user types these. There are no others.
 | `/vstack:catchup` | Catch up on open runs, this chat, or recent work on a topic | ketchup, recall |
 | `/vstack:ketchup-video` | Catch up as a short subtitled video of slides | ketchup-video |
 | `/vstack:learn` | Turn what a run or chat taught into skill edits, repo guards and mode preferences | reflect, correct, automate-me |
-| `/vstack:setup` | Pick the models for every tier and pstack role | setup-pstack |
+| `/vstack:setup` | One pass: pick the models for every tier and pstack role, make sure the repo is ready to work in, and write its `vstack` section in CLAUDE.md with commands, standards and leave-alone paths | setup-pstack |
 
 ## Routing by tier
 
