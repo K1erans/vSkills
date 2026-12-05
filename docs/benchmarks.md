@@ -207,6 +207,21 @@ This tests whether three tiers beat one agent on the same model. A solo Opus 5.5
 - **The search breaker found the other two:** `upcoming` slowing down at large counts (9 s for 10,000 runs before the fix), and the year-9999 case.
 - **Result:** the same scores on every scored test. 0.11.4 was right on the exotic edges where the solo agent was wrong. It took about 2.4 times as long.
 
+## 2026-12-05 · pager (small fix) · 0.11.4 vs 0.12.0 fast path
+
+This checks the 0.12.0 fast path on a fix it was built for. A pagination helper gets its page count, last page, past-the-end pages and input checks fixed, in one file. Both orchestrators ran Opus 5.5 at high effort, at the same time. The tests and battery were committed before either arm ran. A reference implementation scored 7/7 and 8/8.
+
+| | 0.11.4 | 0.12.0 fast path |
+|---|---|---|
+| Wall clock | about 3m35s | about 3m05s |
+| Workers | builder, breaker and reader | builder, breaker (also reading the spec) |
+| Hidden acceptance tests | 7/7 | 7/7 |
+| Edge battery | 8/8 | 8/8 |
+| Own tests | 17 | 15 |
+
+- **Both breakers found the same real bug.** An error message for a huge negative number (`-10**5000`) failed while being built, because Python won't turn an int that long into text. So the message lost the argument's name. Both orchestrators fixed it themselves, with a test that failed first.
+- **Result:** a tie on quality. The fast path saved one worker and about 30 seconds, which is inside the timing error. 0.11.4 already scaled its process down for small work, so the fast path mostly writes that down as a rule. Both took about 3.5 minutes, close to a solo agent.
+
 ## What the benchmarks say so far
 
 - 0.11.1 never scored below the old protocol: equal or better on every hidden test and battery item, in 10 runs across 5 tasks in 3 languages (Node, Python and Go, one of them on a real codebase). The old protocol had 7 runs.
