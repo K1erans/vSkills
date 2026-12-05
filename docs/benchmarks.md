@@ -120,9 +120,25 @@ Four orchestrators ran at the same time, all on Opus 5.5 at high effort. Times c
 | jobq 0.9.1 | 2 | 21/21, 21/21 | 16/16, 16/16 | about 31m (46m and 15m) |
 | jobq 0.11.1 | 2 | 21/21, 21/21 | 16/16, 16/16 | about 11m (10m and 12m) |
 
+## 2026-12-05 · invstore (Python) · 0.9.1 vs 0.11.1
+
+Both orchestrators ran Opus 5.5 at high effort, at the same time. The tests and battery were committed (f11a281) before either arm ran. A solo Sonnet reference scored 22/22 and 16/16 on all 3 repeats.
+
+| | 0.9.1 | 0.11.1 |
+|---|---|---|
+| Wall clock | about 22m10s | about 11m35s |
+| Workers | 1 builder and its verifier, 2 parallel writers (tests and README), 6 reviewers, 2 fix workers, 1 fix verifier | 2 builders, breaker and reader, 1 fix worker |
+| Hidden acceptance tests | 22/22 | 22/22 |
+| Edge battery (written beforehand) | 16/16 | 16/16 |
+| Own tests | 80 | 53 |
+
+- **Model-based testing:** both arms independently ran fuzz tests against a separate model of the spec (20,000 sequences or more) and found no differences.
+- **Shared follow-up:** both flagged the same one, that every call scans all orders ever seen.
+- **Result:** a tie on quality, with 0.11.1 about 1.9 times faster.
+
 ## What the benchmarks say so far
 
-- 0.11.1 never scored below the old protocol: equal or better on every hidden test and battery item, in 7 runs across 3 tasks. The old protocol had 5 runs.
-- It used a third to a half of the workers. Its wall clock was faster in every head-to-head pair: about 2.4 times on splitter, about 1.1 times on tasklog, and between 1.2 and 4.6 times on jobq. The old protocol's cost grows with risk, because it adds verifiers, adversaries and mutation passes. 0.11.1's cost stays nearly flat.
+- 0.11.1 never scored below the old protocol: equal or better on every hidden test and battery item, in 8 runs across 4 tasks in 2 languages (Node and Python). The old protocol had 6 runs.
+- It used a third to a half of the workers. Its wall clock was faster in every head-to-head pair: about 2.4 times on splitter, about 1.1 times on tasklog, and between 1.2 and 4.6 times on jobq, and about 1.9 times on invstore. The old protocol's cost grows with risk, because it adds verifiers, adversaries and mutation passes. 0.11.1's cost stays nearly flat.
 - The main quality lever is the breaker and the reader. A single combined reviewer (0.11.0) or no review (solo) misses edge cases that a hostile-input pass catches.
 - A 0.11.1 run took about 7 to 10 minutes on every task here, including jobq. Roughly 2 minutes go to startup (reads and contract), about 3 to building, and about 3 to review. A solo agent finishes a well-specified small task in under a minute but misses edge cases when the spec leaves them open.
