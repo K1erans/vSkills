@@ -169,6 +169,24 @@ The first task on a real codebase is a throwaway clone of a Go CLI (Jrep, at 803
 - **Breaker hygiene:** 0.11.3's breaker left a 260 KB output file in `/tmp`. The breaker's definition now says scratch work goes in the run folder's `research/`.
 - **Result:** a tie on quality, with 0.11.3 about 1.5 times faster and using a third of the workers.
 
+## 2026-12-05 · Split breakers on jrepglob · 0.11.3 vs 0.11.4
+
+On the jrepglob run above, the single breaker took about 8.5 of 15.7 minutes because it covered two surfaces: brace expansion, and the Walk filter with negation. 0.11.4 splits the breaker by surface when a change has two or more that fail independently. The halves run in parallel. An unchanged 0.11.3 control ran at the same time.
+
+| | 0.11.3 (control) | 0.11.4 (split breakers) |
+|---|---|---|
+| Wall clock | about 13m30s | about 13m00s |
+| Review step (briefs written to the last breaker report) | about 6 min | about 2 min |
+| Workers | 2 builders, breaker and reader | 2 builders, 2 breakers and a reader, 1 fix worker |
+| Hidden acceptance tests | 17/17 | 17/17 |
+| Edge battery | 13/13 | 13/13 |
+| Brace expansion on a 130 KB pattern | about 1.4 s (seen, declined) | 96 ms (found, fixed) |
+
+- **Review was about three times faster.** Each breaker had half the surface and reported in about 2 minutes.
+- **The time saved went into a fix.** The brace breaker found quadratic expansion on huge patterns, and the orchestrator chose to fix it. The control's breaker saw the same issue and declined it. So the total time was a tie within the ±1 min timing error.
+- **Flaky test:** `TestRelayCarriesLaterRunsOverOneConnection` in `cmd/jrep` failed once during scoring and passed 3 of 3 re-runs. The 0.9.1 arm reported the same flake. It sits outside `walk/`.
+- **Result:** kept. Split breakers make the review step shorter and go deeper, for one more agent.
+
 ## What the benchmarks say so far
 
 - 0.11.1 never scored below the old protocol: equal or better on every hidden test and battery item, in 10 runs across 5 tasks in 3 languages (Node, Python and Go, one of them on a real codebase). The old protocol had 7 runs.
