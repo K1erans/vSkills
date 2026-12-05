@@ -93,7 +93,7 @@ Both orchestrators ran Opus 5.5 at high effort, at the same time. The tests and 
 
 - **0.9.1's extra process:** it ran per-slice adversaries and a mutation pass. They found a real stale-`error` bug, and a stack-depth regression that its own fix round had introduced. It still shipped the journal-failure hang, and listed it as a follow-up.
 - **0.11.1's breaker:** it found the journal-failure hang, and a `setTimeout` overflow for delays over 24.8 days. Both were fixed.
-- **Result:** equal scores, with 0.11.1 about 4.6 times faster on less than half the workers, and better on the one robustness probe run after both arms finished.
+- **Result:** equal scores, with 0.11.1 about 4.6 times faster on less than half the workers. In this pair, 0.11.1 also survived the journal-failure probe and 0.9.1 didn't. Later runs showed that probe varies within each protocol.
 
 ## 2026-12-05 · Replicates: tasklog and jobq, 0.9.1 vs 0.11.1
 
@@ -135,6 +135,22 @@ Both orchestrators ran Opus 5.5 at high effort, at the same time. The tests and 
 - **Model-based testing:** both arms independently ran fuzz tests against a separate model of the spec (20,000 sequences or more) and found no differences.
 - **Shared follow-up:** both flagged the same one, that every call scans all orders ever seen.
 - **Result:** a tie on quality, with 0.11.1 about 1.9 times faster.
+
+## 2026-12-05 · 0.11.3 check on jobq
+
+0.11.2 and 0.11.3 only clarify wording: rolling waves are the T3 fallback, the orchestrator runs fast baselines itself, and tests clean up their temp files. One run on jobq checks for a regression.
+
+| | 0.11.3 |
+|---|---|
+| Wall clock | about 12m17s |
+| Workers | 3 builders (the queue on Opus medium), breaker and reader, 1 fix worker |
+| Hidden acceptance tests | 21/21 |
+| Edge battery | 16/16 |
+| Temp folders left in `/tmp` | 0 |
+| A journal write fails mid-run | queue hangs |
+
+- **No regression:** it scored the same as every earlier jobq run.
+- **The journal-failure probe varies within each protocol.** Across all jobq runs it passed in 2 of 3 runs for 0.11.x and 1 of 2 for 0.9.1. The spec doesn't cover it, so it isn't a protocol difference.
 
 ## What the benchmarks say so far
 
