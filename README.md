@@ -22,7 +22,11 @@ vstack runs as much at once as the work allows:
 
 ![Waves vs dependency graph](docs/waves-vs-graph.png)
 
-The same five items take 37 minutes in waves and 31 as a dependency graph. See [Parallelism](docs/guide.md#parallelism) in the guide for every level.
+The same five items take 37 minutes in waves and 31 as a dependency graph.
+
+![Parallel runs and lanes](docs/runs-and-lanes.png)
+
+Splitting a task into parallel runs, and giving lanes that share a file their own worktrees, takes another example from 26 minutes to 18. See [Parallelism](docs/guide.md#parallelism) in the guide for every level.
 
 ## Commands
 

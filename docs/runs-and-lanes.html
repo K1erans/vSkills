@@ -1,0 +1,87 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Parallel runs and lanes</title>
+<style>
+:root{--background:#ffffff;--foreground:#18181b;--card:#f6f6f7;--muted-foreground:#6b6b74;--border:#dcdce1;--chart-1:#2563eb;--chart-2:#0d9488;--chart-3:#ca8a04;--chart-4:#9333ea;--chart-5:#dc2626;--font-sans:system-ui,-apple-system,"Segoe UI",sans-serif;--font-mono:ui-monospace,Menlo,Consolas,monospace;--radius:8px}
+@media (prefers-color-scheme: dark){:root{--background:#0c0c0e;--foreground:#f4f4f5;--card:#151518;--muted-foreground:#a1a1aa;--border:#2f2f35;--chart-1:#60a5fa;--chart-2:#2dd4bf;--chart-3:#facc15;--chart-4:#c084fc;--chart-5:#f87171}}
+body{margin:0 auto;padding:16px;max-width:1100px;background:var(--background);color:var(--foreground);font-family:var(--font-sans)}
+.wrap{font-family:var(--font-sans);color:var(--foreground)}
+svg{width:100%;height:auto;display:block}
+.h{font-size:13px;font-weight:700;fill:var(--foreground)}
+.sub{font-size:10.5px;fill:var(--muted-foreground)}
+.ax{stroke:var(--border);stroke-width:1}
+.tick{font-size:9.5px;fill:var(--muted-foreground)}
+.lane{font-size:11px;fill:var(--muted-foreground);font-family:var(--font-mono)}
+.b{fill:var(--chart-1);opacity:.85}
+.v{fill:var(--chart-2);opacity:.85}
+.r{fill:var(--chart-3);opacity:.85}
+.m{fill:var(--chart-4);opacity:.9}
+.grp{font-size:10.5px;font-weight:700;fill:var(--muted-foreground);letter-spacing:.04em}
+.wt{font-size:9px;fill:var(--chart-4);font-weight:600}
+.idle{fill:none;stroke:var(--muted-foreground);stroke-dasharray:3 3;opacity:.7}
+.bar text{font-size:10px;fill:#fff;font-weight:600}
+.barrier{stroke:var(--chart-5);stroke-width:1.5;stroke-dasharray:5 3}
+.bl{font-size:9.5px;fill:var(--chart-5);font-style:italic}
+.dep{stroke:var(--muted-foreground);stroke-width:1.2;fill:none}
+.ah{fill:var(--muted-foreground)}
+.end{stroke:var(--foreground);stroke-width:1.5}
+.endl{font-size:10.5px;font-weight:700;fill:var(--foreground)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--muted-foreground);margin:6px 0 0}
+.legend i{display:inline-block;width:12px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;margin-top:12px}
+.n{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;font-size:12px;line-height:1.5}
+.n b{display:block;margin-bottom:3px}
+.n code{font-family:var(--font-mono);font-size:11px}
+</style></head><body>
+<div class="wrap">
+<svg viewBox="0 -4 960 640" role="img" aria-label="One task as one run with a queued shared file (27 minutes), and as two parallel runs with worktree lanes (18 minutes)">
+<text class="h" x="10" y="14">One run, shared file queued</text><text class="sub" x="10" y="30">Billing and notifications share one orchestrator. invoice-ui must wait for invoice-api, because both edit routes.ts.</text>
+<text class="lane" x="10" y="63">invoice-api</text>
+<text class="lane" x="10" y="93">invoice-ui</text>
+<text class="lane" x="10" y="123">email</text>
+<text class="lane" x="10" y="153">push</text>
+<g class="bar"><rect class="b" x="150" y="50" width="208" height="18" rx="3"/><text x="154" y="63">build 8m</text></g>
+<g class="bar"><rect class="v" x="358" y="50" width="78" height="18" rx="3"/><text x="362" y="63">verify</text></g>
+<rect class="idle" x="150" y="80" width="286" height="18" rx="3"/><text class="tick" x="155" y="93">queued: shares routes.ts</text>
+<g class="bar"><rect class="b" x="436" y="80" width="182" height="18" rx="3"/><text x="440" y="93">build 7m</text></g>
+<g class="bar"><rect class="v" x="618" y="80" width="78" height="18" rx="3"/><text x="622" y="93">verify</text></g>
+<g class="bar"><rect class="b" x="150" y="110" width="156" height="18" rx="3"/><text x="154" y="123">build 6m</text></g>
+<g class="bar"><rect class="v" x="306" y="110" width="78" height="18" rx="3"/><text x="310" y="123">verify</text></g>
+<g class="bar"><rect class="b" x="150" y="140" width="130" height="18" rx="3"/><text x="154" y="153">build</text></g>
+<g class="bar"><rect class="v" x="280" y="140" width="78" height="18" rx="3"/><text x="284" y="153">verify</text></g>
+<g class="bar"><rect class="r" x="696" y="50" width="130" height="108" rx="3"/><text x="726" y="108">review</text></g>
+<line class="end" x1="826" y1="42" x2="826" y2="166"/><text class="endl" x="832" y="108.0">26 min</text>
+<line class="ax" x1="150" y1="172" x2="930" y2="172"/><text class="tick" x="150" y="186" text-anchor="start">0</text><text class="tick" x="280" y="186" text-anchor="middle">5</text><text class="tick" x="410" y="186" text-anchor="middle">10</text><text class="tick" x="540" y="186" text-anchor="middle">15</text><text class="tick" x="670" y="186" text-anchor="middle">20</text><text class="tick" x="800" y="186" text-anchor="middle">25</text><text class="tick" x="930" y="186" text-anchor="end">30 min</text>
+<text class="h" x="10" y="234">Two runs in parallel, worktree lanes</text><text class="sub" x="10" y="250">Main splits the spec into two runs with their own orchestrators. Inside billing, both invoice lanes get worktrees and merge in a set order.</text>
+<text class="grp" x="10" y="268">RUN 1 · BILLING</text>
+<text class="lane" x="10" y="289">invoice-api</text>
+<text class="lane" x="10" y="319">invoice-ui</text>
+<g class="bar"><rect class="b" x="150" y="276" width="208" height="18" rx="3"/><text x="154" y="289">build 8m</text></g>
+<text class="wt" x="220" y="289">worktree</text><g class="bar"><rect class="v" x="358" y="276" width="78" height="18" rx="3"/><text x="362" y="289">verify</text></g>
+<g class="bar"><rect class="b" x="150" y="306" width="182" height="18" rx="3"/><text x="154" y="319">build 7m</text></g>
+<text class="wt" x="220" y="319">worktree</text><g class="bar"><rect class="v" x="332" y="306" width="78" height="18" rx="3"/><text x="336" y="319">verify</text></g>
+<g class="bar"><rect class="m" x="436" y="276" width="26" height="48" rx="3"/><text x="440" y="304.0"></text></g>
+<text class="tick" x="439" y="338">merge</text><g class="bar"><rect class="r" x="462" y="276" width="104" height="48" rx="3"/><text x="490" y="304">review</text></g>
+<text class="grp" x="10" y="372">RUN 2 · NOTIFICATIONS</text>
+<text class="lane" x="10" y="393">email</text>
+<text class="lane" x="10" y="423">push</text>
+<g class="bar"><rect class="b" x="150" y="380" width="156" height="18" rx="3"/><text x="154" y="393">build 6m</text></g>
+<g class="bar"><rect class="v" x="306" y="380" width="78" height="18" rx="3"/><text x="310" y="393">verify</text></g>
+<g class="bar"><rect class="b" x="150" y="410" width="130" height="18" rx="3"/><text x="154" y="423">build</text></g>
+<g class="bar"><rect class="v" x="280" y="410" width="78" height="18" rx="3"/><text x="284" y="423">verify</text></g>
+<g class="bar"><rect class="r" x="384" y="380" width="104" height="48" rx="3"/><text x="412" y="408">review</text></g>
+<text class="grp" x="10" y="476">MAIN</text>
+<text class="lane" x="10" y="497">integrate</text>
+<rect class="idle" x="488" y="484" width="78" height="18" rx="3"/><text class="tick" x="493" y="497">waits for billing</text>
+<g class="bar"><rect class="m" x="566" y="484" width="52" height="18" rx="3"/><text x="570" y="497">merge</text></g>
+<text class="tick" x="623" y="497">both branches + every spec's checks</text>
+<line class="end" x1="618" y1="270" x2="618" y2="510"/><text class="endl" x="624" y="394.0">18 min</text>
+<line class="ax" x1="150" y1="516" x2="930" y2="516"/><text class="tick" x="150" y="530" text-anchor="start">0</text><text class="tick" x="280" y="530" text-anchor="middle">5</text><text class="tick" x="410" y="530" text-anchor="middle">10</text><text class="tick" x="540" y="530" text-anchor="middle">15</text><text class="tick" x="670" y="530" text-anchor="middle">20</text><text class="tick" x="800" y="530" text-anchor="middle">25</text><text class="tick" x="930" y="530" text-anchor="end">30 min</text>
+<text class="h" x="10" y="564">Same task, 8 minutes sooner</text><text class="sub" x="10" y="582">Two things win the time. The shared routes.ts no longer queues invoice-ui behind invoice-api, and each run reviews only its own half, in parallel.</text><text class="sub" x="10" y="598">The cost is a second orchestrator and two merges. Main splits only when parts share no files, no interfaces and no order. Otherwise it keeps one run with lanes.</text>
+</svg>
+<div class="legend"><span><i style="background:var(--chart-1)"></i>builder</span><span><i style="background:var(--chart-2)"></i>verifier</span><span><i style="background:var(--chart-3)"></i>team of reviewers</span><span><i style="background:var(--chart-4)"></i>merge</span><span><i style="border:1px dashed var(--muted-foreground)"></i>waiting</span></div>
+<div class="notes">
+  <div class="n"><b>When main splits</b>Parts that share no file, no interface one defines for the other, and no order. Each run gets its own spec, worktree and <code>vstack/&lt;run-id&gt;</code> branch.</div>
+  <div class="n"><b>When lanes get worktrees</b>Two lanes must edit the same file, like a routes table. The contract lists the file as shared, with a merge order. The orchestrator checkpoints verified work first.</div>
+  <div class="n"><b>Merges</b>The orchestrator fixes a lane conflict of about 10 lines itself. Bigger ones go to a merge worker. A conflict between runs starts one integration run.</div>
+</div>
+</div>
+</body></html>

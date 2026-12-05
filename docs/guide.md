@@ -87,6 +87,12 @@ vstack runs as much in parallel as the work allows, at every level:
 | Dispatch | In T3, each item starts the moment its inputs are verified, and each verifier starts the moment its builder finishes. In plain Claude Code, rolling waves start everything that's ready at once. |
 | Review | The team of reviewers runs together, alongside the orchestrator's own checks. |
 
+Parallel runs and worktree lanes, on a task with two independent halves where two lanes share `routes.ts`:
+
+![Parallel runs and lanes](runs-and-lanes.png)
+
+Splitting into runs and giving the shared-file lanes worktrees brings 26 minutes down to 18. The interactive version is [`runs-and-lanes.html`](runs-and-lanes.html).
+
 The dispatch difference comes from a test. A T3 orchestrator is told as each background worker finishes. A plain Claude Code subagent isn't: its workers' notices go to the main session. Here is the same five-item run both ways:
 
 ![Waves vs dependency graph](waves-vs-graph.png)
