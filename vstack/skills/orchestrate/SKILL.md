@@ -74,11 +74,14 @@ Read `~/.claude/rules/vstack-models.md`. Each line is `<role>: <alias> <effort>`
 
 | role | default |
 |---|---|
-| `orchestrator` | `opus xhigh` (the main session reads this line) |
-| `builders` | `sonnet high` |
+| `orchestrator` | `opus high` (the main session reads this line) |
+| `hard builders` | `opus medium` (slices that are hard to get right) |
+| `builders` | `sonnet high` (routine slices) |
 | `reviewers` | `sonnet high` (verifiers, review teams) |
-| `explorers` | `haiku medium` (the main session's fact-finding subagents) |
+| `explorers` | `sonnet medium` (the main session's fact-finding subagents) |
 | `mechanical` | `haiku medium` (trivial edits, re-running checks) |
+
+**Picking a builder line.** You choose per slice and record it in the roster. Use `hard builders` for slices that are hard to get right: concurrency, state machines, the data model or shared types others build on, tricky algorithms, cross-cutting integration, and best-of-N candidates on a hard piece. Use `builders` for routine slices: UI wiring, plumbing, copy and translations, docs, straightforward fixes. A fix builder takes the line of the slice it fixes. A file with only `builders` (no `hard builders` line) uses it for every slice.
 
 pstack's panels (`interrogate reviewers`, `swarm workers`) read `~/.claude/rules/pstack-models.md`.
 

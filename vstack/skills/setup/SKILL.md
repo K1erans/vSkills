@@ -20,8 +20,8 @@ Claude Code loads every `.md` in `~/.claude/rules/` into new sessions, so model 
 2. Read `~/.claude/rules/vstack-models.md` and `~/.claude/rules/pstack-models.md` if they exist. Keep every comment line the user wrote that isn't a generated header line below. Those comments hold constraints such as "Claude only" or "don't raise a role above its line", and they bind your choices: never offer a value that breaks one.
 3. Ask one AskUserQuestion with three questions. When the files exist, the first option of each is "Keep current", with the current value in its label:
    - **Budget:** `large — xhigh`, `medium — high`, `small — medium`. It moves every role's effort per setup-pstack step 3(b). No role goes above `xhigh`.
-   - **Orchestrator:** the model for tier two. Recommend `opus xhigh`.
-   - **Workers:** builders and reviewers on one model, or split. Recommend `sonnet` at the budget's effort.
+   - **Orchestrator:** the model for tier two. Recommend `opus high`.
+   - **Workers:** builders and reviewers on one model, or split. Recommend `hard builders: opus medium` (the orchestrator picks it for hard slices), with `builders` and `reviewers` on `sonnet` at the budget's effort.
 4. If every answer is "Keep current", write nothing. Otherwise overwrite each file whole, so re-runs give the same result:
 
 `~/.claude/rules/vstack-models.md` (roles and defaults are in the orchestrate skill's Models section):
@@ -31,6 +31,7 @@ Claude Code loads every `.md` in `~/.claude/rules/` into new sessions, so model 
 # Written by /vstack:setup. Roles under the orchestrator never run above the effort written here.
 <the user's kept comment lines>
 orchestrator: <alias> <effort>
+hard builders: ...
 builders: ...
 reviewers: ...
 explorers: ...

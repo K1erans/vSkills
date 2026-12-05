@@ -16,7 +16,7 @@ orchestrator --+--> 3. best of N:          N builders, same brief --> checks pic
 | 3. Best of N | One hard-to-get-right piece with an objective check: a flaky fix, a perf target, a tricky parser. Also what poteto-mode's "bakeoff" means here. | replaces arena |
 | 4. Team of reviewers | Every run, after integration and before delivery, sized to the change: one fresh reviewer for a small fix, several lenses for a wide or risky one | interrogate, blast-radius, no-comments, `coding-standards.md` |
 
-Models come from `~/.claude/rules/vstack-models.md` (`builders`, `reviewers`, `mechanical`) and `~/.claude/rules/pstack-models.md` (`interrogate reviewers`, `swarm workers`). Never run a role above its line.
+Models come from `~/.claude/rules/vstack-models.md` (`hard builders`, `builders`, `reviewers`, `mechanical`; the orchestrate skill says which builder line a slice gets) and `~/.claude/rules/pstack-models.md` (`interrogate reviewers`, `swarm workers`). Never run a role above its line.
 
 ## 1. Builder + verifier
 
@@ -34,7 +34,7 @@ Cut as many lanes as the work allows. A file that two lanes touch is not a reaso
 1. Give every writable file one owner in `contract.md`, per the separate-before-serializing-shared-state principle. Shared types and interfaces go in the contract before any lane starts.
 2. **Checkout lanes.** Lanes whose files don't overlap share the checkout.
 3. **Worktree lanes.** When two or more lanes must change the same file, list that file in the contract as shared, with the lanes that touch it and a merge order. Each of those lanes runs in its own worktree (`isolation: "worktree"`). Take a checkpoint commit first (see the orchestrate skill's Checkpoints), because a worktree starts from the last commit. Prefer cuts where the shared file only gets additions, such as a registry, an index or a routes table.
-4. Spawn every lane, checkout and worktree alike, on the `builders` line in one message.
+4. Spawn every lane, checkout and worktree alike, in one message, each on the builder line its slice calls for.
 5. Merge each worktree lane when its builder reports PASS, in the contract's order, with `git merge --no-ff <its branch>`. Resolve a conflict of about 10 lines or fewer yourself. Give a bigger one to a fresh merge worker with both branches, the contract and the lanes' reports. Re-run the contract's checks after the last merge.
 6. For checks across many slices rather than builds (coverage, audits, races, a gauntlet), follow `PSTACK/skills/swarm/SKILL.md` with the `swarm workers` line.
 7. Lanes are built test-first and left to the end review, unless a lane is a risky foundation for others (see builder + verifier).
@@ -42,7 +42,7 @@ Cut as many lanes as the work allows. A file that two lanes touch is not a reaso
 ## 3. Best of N
 
 1. Write one brief and one objective check: a test command, a benchmark with a target, a repro that must stop failing. No check, no best of N. Without one, settle the fork with a prototype or raise it as a Question.
-2. Take a checkpoint commit (see the orchestrate skill's Checkpoints), then spawn N builders (default 3) on the `builders` line in one message, each in its own worktree (`isolation: "worktree"`) so they can't collide. Same brief for all. Ask each for a short rationale.
+2. Take a checkpoint commit (see the orchestrate skill's Checkpoints), then spawn N builders (default 3) on the `hard builders` line in one message, each in its own worktree (`isolation: "worktree"`) so they can't collide. Same brief for all. Ask each for a short rationale.
 3. Run the check against every candidate yourself. Keep the ones that pass. Among those, pick the smallest diff that a maintainer can extend, per the Laziness Protocol. Vet any performance number with `PSTACK/skills/benchmark-checklist/SKILL.md` first.
 4. Merge the winner. Discard the rest; don't graft.
 5. If none pass, the brief or the check was wrong. Fix it and re-run once, or record it in `COORDINATOR.md`.
