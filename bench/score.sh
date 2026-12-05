@@ -19,4 +19,5 @@ if [ -f "$T/accept_test.go" ]; then "$T/gotest.sh" "$REPO" "$T/accept_test.go" '
 elif [ -f "$T/accept.test.js" ]; then REPO="$REPO" node --test "$T/accept.test.js" 2>&1 | grep -E "^ℹ (pass|fail)|^not ok"
 else (cd "$T" && REPO="$REPO" python3 -m unittest accept_test 2>&1 | grep -E "^Ran|^OK|^FAILED"); fi
 echo "-- battery";      "$T/battery.sh" "$REPO" | grep -E "^FAIL|^battery"
+[ -f "$T/fuzz.py" ] && { echo "-- fuzz"; REPO="$REPO" python3 "$T/fuzz.py" | tail -1; find "$T" -name __pycache__ -exec rm -rf {} + 2>/dev/null; }
 git -C "$REPO" rev-parse 2>/dev/null && { echo "-- dirty files"; git -C "$REPO" status --short | head; }
