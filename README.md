@@ -1,54 +1,61 @@
 # vSkills
 
-Two Claude Code plugins in one local marketplace (`vskills`):
+vSkills is a local Claude Code marketplace (`vskills`) with one plugin, `vstack`. vstack is a development mode in three tiers:
 
-- **`pstack/`** is Lauren Tan (poteto)'s [pstack](https://github.com/cursor/plugins/tree/main/pstack), the Claude Code build from `cursor/plugins` at `harness/pstack/claude-code`. It is vendored unchanged. `pstack/UPSTREAM` records the commit. MIT, see `pstack/LICENSE`.
-- **`vstack/`** is the three-tier workflow on top of pstack.
+1. You talk to one main thread.
+2. The main thread hands a spec to an orchestrator.
+3. The orchestrator runs workers.
 
-## The workflow
+Everything you need from a run comes back to the main thread.
 
-```
-you <-> main session --handoff--> orchestrator --briefs--> workers
-             ^                         |    ^                  |
-             +-- final report/question +    +-- results stop --+
-```
+![vstack run flow](docs/vstack-flow.png)
 
-1. **Spec in the main chat.** Type `/vstack:main`, then describe the work. Main asks only what is yours to decide and gathers codebase facts through subagents.
-2. **Handoff.** Main writes `~/.claude/vstack/runs/<repo>/<run-id>/handoff.md` and shows you a summary. Your go dispatches it.
-3. **Compact.** Main gives you a `/compact ...` line to paste. The handoff holds the spec, so the chat can drop it.
-4. **Talk through main.** One orchestrator per run (Opus 5.5, xhigh) writes a contract and worker briefs and fans out builders. It runs reviewers alongside its own checks, then sends fixes to fresh workers. Worker results stop at the orchestrator. Main wakes once, for the final report, checks one decisive thing, and answers you. It wakes earlier only for a question that is yours to answer.
+An interactive version of the chart is in [`docs/vstack-flow.html`](docs/vstack-flow.html). The full walkthrough is in [`docs/guide.md`](docs/guide.md).
 
-Main sees every tier without waking anything:
+## Commands
 
-- `RUN/status.md` has the live worker table.
-- `briefs/`, `reports/` and `final.md` sit in the same folder.
-- In T3, each tier is a child thread you can open. In plain Claude Code, each tier is a subagent transcript.
-
-In T3 Code, the orchestrator is a `delegate_task` child thread. In plain Claude Code, it is the `vstack:orchestrator` background subagent. Workers are native `Agent` subagents under the orchestrator.
-
-pstack works on its own too. `/pstack:poteto-mode` runs a task in the current chat, and `/pstack:poteto-help` lists everything else.
-
-## Models
-
-Everything runs on Claude:
-
-| tier | model |
+| Command | Use it to |
 |---|---|
-| main session | Opus 5.5 xhigh. This is the CLI default in `~/.claude/settings.json`. In T3, pick it per thread. |
-| orchestrator | Opus 5.5 xhigh |
-| builders, reviewers | Sonnet 5.5 high |
-| explorers, mechanical edits, verifiers | Haiku medium |
+| `/vstack:main` | Start the development mode. Main grills you, writes the spec, and runs the work through an orchestrator. |
+| `/vstack:explain` | Ask how or why something in the code works, without starting a run |
+| `/vstack:catchup` | Catch up on open runs, this chat, or your recent work on a topic |
+| `/vstack:ketchup-video` | Get the same catch-up as a short subtitled video |
+| `/vstack:learn` | Turn what a run taught into skill edits, repo guards and saved preferences |
+| `/vstack:setup` | Pick the models for every tier |
 
-Two always-loaded rule files hold the worker models. `~/.claude/rules/vstack-models.md` sets the tier roles. `~/.claude/rules/pstack-models.md` sets pstack's own roles and panels. `/pstack:setup-pstack` rewrites `pstack-models.md`, so restore its lines after running it.
+These are the only commands. The bundled skills below are read by the tiers and never appear in your menu.
 
-## Install and update
+## What's bundled
+
+| Folder | What | Source |
+|---|---|---|
+| `vstack/skills/`, `agents/`, `reference/`, `templates/` | The vstack mode itself | This repo |
+| `vstack/pstack/` | Lauren Tan (poteto)'s [pstack](https://github.com/cursor/plugins/tree/main/pstack): poteto-mode, its playbooks and principles, and the review and verification skills | Vendored unchanged from `cursor/plugins` at `harness/pstack/claude-code`. MIT. |
+| `vstack/mattpocock/` | Matt Pocock's [grilling, domain-modeling and to-spec](https://github.com/mattpocock/skills) | Vendored unchanged. MIT. |
+
+Each vendored folder has an `UPSTREAM` file that records the commit it came from.
+
+## Install
 
 ```bash
-claude plugin marketplace update vskills
-claude plugin install pstack@vskills
+claude plugin marketplace add ~/projects/vSkills   # first time only
 claude plugin install vstack@vskills
 ```
 
-To refresh pstack from upstream, run `scripts/sync-pstack.sh [ref]`, then `claude plugin update pstack@vskills`. Keep your own changes in `vstack/`, because the sync replaces `pstack/` wholesale.
+After you change anything in this repo, bump `version` in `vstack/.claude-plugin/plugin.json`, then run:
 
-The previous `engineering` plugin (v0.5.0) is archived at `~/projects/vSkills-archive/engineering-0.5.0-2026-12-03.tar.gz`.
+```bash
+claude plugin marketplace update vskills
+claude plugin update vstack@vskills
+```
+
+Restart Claude Code, or open a new T3 thread, to load the new version.
+
+## Refresh the vendored skills
+
+```bash
+scripts/sync-pstack.sh [ref]       # replaces vstack/pstack/
+scripts/sync-mattpocock.sh [ref]   # replaces vstack/mattpocock/
+```
+
+After a pstack sync, compare the skill list the script prints with `vstack/reference/tiers.md`. Never edit `vstack/pstack/` or `vstack/mattpocock/` by hand, because the next sync replaces them. Put overrides in `vstack/reference/tiers.md` or in the tier skill that runs the bundled skill.

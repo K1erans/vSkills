@@ -1,0 +1,56 @@
+# Orchestration patterns
+
+The orchestrator picks a pattern for each work item, writes it in `contract.md`, and shows it in `RUN/COORDINATOR.md`. Patterns compose. Best of N can settle a fork before lanes fan out, each lane can run as builder + verifier, and a team of reviewers closes the run.
+
+```
+               +--> 1. builder + verifier: builder --> adversarial verifier ---+
+               +--> 2. split into lanes:   lane A | lane B | ...  (disjoint)   -+
+orchestrator --+--> 3. best of N:          N builders, same brief --> checks pick one --+--> COORDINATOR.md
+               +--> 4. team of reviewers:  one lens each, on the integrated result ----+
+```
+
+| Pattern | Use it when | pstack underneath |
+|---|---|---|
+| 1. Builder + verifier | Anything a user would hit. Required for logic, data, security and concurrency. The default. | interrogate, for big diffs |
+| 2. Split into lanes | The work splits into parts whose files don't overlap | swarm, for checks across many slices |
+| 3. Best of N | One hard-to-get-right piece with an objective check: a flaky fix, a perf target, a tricky parser. Also what poteto-mode's "bakeoff" means here. | replaces arena |
+| 4. Team of reviewers | Every run, after integration and before delivery | interrogate, blast-radius, no-comments |
+
+Models come from `~/.claude/rules/vstack-models.md` (`builders`, `reviewers`, `mechanical`) and `~/.claude/rules/pstack-models.md` (`interrogate reviewers`, `swarm workers`). Never run a role above its line.
+
+## 1. Builder + verifier
+
+1. The builder works from its brief.
+2. A fresh verifier on the `reviewers` line, spawned as `Explore` with "don't edit files" in its brief, gets only the diff, `contract.md` and the done-when. It never sees the builder's reasoning. Its job is to break the change. Every finding needs a failing run or a quoted line.
+3. For a diff of 200 or more lines or 5 or more files, the verifier is a panel: follow `PSTACK/skills/interrogate/SKILL.md`.
+4. You judge each finding. Accepted findings go to a fresh builder with the original brief, the finding and the prior report. After two failed fix rounds on one issue, apply the attack-the-premise principle. If that fails too, record a gap.
+
+## 2. Split into lanes
+
+1. Give every writable file exactly one owner in `contract.md`, per the separate-before-serializing-shared-state principle. Shared types and interfaces go in the contract before any lane starts.
+2. Spawn one builder per lane, all in one message, on the `builders` line. Lanes share the checkout because their files don't overlap. Use worktrees only when lanes need separate branches, and merge them yourself.
+3. For checks across many slices rather than builds (coverage, audits, races, a gauntlet), follow `PSTACK/skills/swarm/SKILL.md` with the `swarm workers` line.
+4. Each lane runs as builder + verifier unless it's a trivial edit.
+
+## 3. Best of N
+
+1. Write one brief and one objective check: a test command, a benchmark with a target, a repro that must stop failing. No check, no best of N. Without one, settle the fork with a prototype or raise it as a Question.
+2. Spawn N builders (default 3) on the `builders` line in one message, each in its own worktree (`isolation: "worktree"`) so they can't collide. Same brief for all. Ask each for a short rationale.
+3. Run the check against every candidate yourself. Keep the ones that pass. Among those, pick the smallest diff that a maintainer can extend, per the Laziness Protocol. Vet any performance number with `PSTACK/skills/benchmark-checklist/SKILL.md` first.
+4. Merge the winner. Discard the rest; don't graft.
+5. If none pass, the brief or the check was wrong. Fix it and re-run once, or record it in `COORDINATOR.md`.
+
+## 4. Team of reviewers
+
+Runs once on the integrated result, after every lane is in and before delivery. Builder + verifier checks a slice. The team checks the whole.
+
+1. Spawn the team in one message, while you run the contract's checks yourself. Every reviewer is fresh and read-only (`Explore`, "don't edit files"), on the `reviewers` line, and none reviews code it wrote.
+2. One lens per reviewer:
+   - **Correctness:** try to break it end to end.
+   - **Contract fit:** does it match `contract.md` and the spec's done-when, user stories and scope?
+   - **Blast radius:** what outside the diff could this break? Follows `PSTACK/skills/blast-radius/SKILL.md`.
+   - **Minimalism:** what can be deleted? Run `PSTACK/skills/no-comments/SKILL.md`, which spawns `vstack:comment-sicko`, as part of this lens.
+   - Add **security** or **performance** when the change touches auth, input handling, secrets, or a hot path.
+3. For a large or contested diff (200 or more lines, or 5 or more files), replace the correctness and contract lenses with `PSTACK/skills/interrogate/SKILL.md`.
+4. Each finding needs a failing run or a quoted line. Keep only the proven ones. Send accepted findings to fresh builders, then re-run one verifier. Run the whole team again only when a fix changed behavior broadly.
+5. Run `git status` afterward to confirm no reviewer edited anything.

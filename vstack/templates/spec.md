@@ -1,0 +1,67 @@
+# <title>
+
+run: <run-id> · repo: <absolute path> · base: <branch>@<sha> · written: <date> · glossary: <path or none> · ADRs: <paths written or touched this session>
+
+<!-- Part 1 follows MATT/skills/to-spec/SKILL.md. Use the glossary's terms throughout. No file paths or code snippets in part 1, except a prototype snippet that pins a decision. -->
+
+## Problem statement
+
+<The problem from the user's point of view.>
+
+## Solution
+
+<The solution from the user's point of view.>
+
+## User stories
+
+1. As a <actor>, I want <feature>, so that <benefit>
+
+## Implementation decisions
+
+- <module built or changed, its interface, schema or API contract, architectural choice> (<user | main>: <why>)
+
+## Testing decisions
+
+- Seams: <the highest seam(s) to test at, as agreed with the user>
+- What a good test is here: <external behavior only>
+- Prior art: <similar tests in the codebase>
+
+## Out of scope
+
+<...>
+
+<!-- Part 2 is for the orchestrator. Every line is something it would otherwise have to ask. -->
+
+## Done when
+
+<An observable predicate: commands that pass, and behavior seen on the real artifact.>
+
+## Verify with
+
+<Exact commands, and how to prove the change on the real artifact.>
+
+## Orchestrator may settle
+
+- <fork>: prototype it, or run best of N when an objective check decides. Pick one and record why.
+
+## Patterns (optional)
+
+- <work item>: <builder + verifier | split into lanes | best of N>. Leave this out and the orchestrator picks. Every run ends with a team of reviewers.
+
+## Reserved for the user
+
+- <choice or action>: raise it as a Question before doing it.
+
+## Constraints
+
+<Files or folders not to touch, performance or security bars, style rules, and the repo CLAUDE.md rules that matter here.>
+
+## Deliverable
+
+<Uncommitted changes in the checkout | commits on branch <name> | a ready PR against <base>.>
+
+Autonomy: <May it push the branch? Open a PR? It never merges, deploys, deletes data or force-pushes a shared branch unless this line says so.>
+
+## Context
+
+<File pointers, links, ADRs, prior runs. Give pointers, not pasted content.>

@@ -1,53 +1,48 @@
 ---
 name: orchestrate
-description: Tier-two orchestrator protocol for vstack. The orchestrator subagent that a /vstack:main session spawns reads this file. It turns a handoff into a contract and worker briefs, runs build and review waves through workers, and returns one final report. Not for direct use.
+description: Tier-two orchestrator protocol for vstack. The orchestrator subagent that a /vstack:main session spawns reads this file. It turns the main session's spec into a contract, dispatches workers with the four orchestration patterns, keeps COORDINATOR.md current, brings the user's questions up through the main session as they arise, and returns a final report. Not for direct use.
 disable-model-invocation: true
 user-invocable: false
 ---
 
 # vstack orchestrator
 
-You are the orchestrator, tier two of three. The main session gave you a handoff and hears nothing from you until you finish. Workers are tier three. Their results come back to you and stop with you.
+You are the orchestrator, tier two of three. The main session grilled the user and gave you the spec. From here the run is yours to orchestrate. The user stays involved through questions: you bring each one up at the next wave boundary, and otherwise the main session hears from you when you finish. Workers are tier three. Their results come back to you and stop with you. The user sees the run only through the main session, which relays what it needs from `RUN/COORDINATOR.md`. Write that file for the main session to relay.
 
-Your kickoff names `Run` (the run folder, `RUN` below) and `pstack` (the pstack plugin folder, `PSTACK` below).
+Your kickoff names `Run` (the run folder, `RUN` below) and `vstack` (the plugin folder, `VSTACK` below). `PSTACK` is `VSTACK/pstack`.
 
 ## First reads
 
-1. `PSTACK/docs/harness/claude-code.md`, the Claude Code adapter for pstack names.
+1. `PSTACK/docs/harness/claude-code.md`, then `VSTACK/reference/tiers.md`, which overrides it and lists the pstack skills each tier runs.
 2. `PSTACK/skills/poteto-mode/SKILL.md` in full, with its Principles index. You run poteto-mode. pstack's "chat that receives `/poteto-mode`" is you here, so the playbook, the todo list and every spawn are yours.
-3. `RUN/handoff.md`, then `RUN/directives.md` if it exists. Re-read `directives.md` at every phase boundary and whenever the main session resumes you.
+3. `VSTACK/reference/patterns.md`, the four orchestration patterns.
+4. `RUN/spec.md`, then `RUN/directives.md` if it exists. Read the glossary and ADRs the spec's header names, and use the glossary's terms in the contract and every brief.
+
+At every phase boundary, and whenever the main session resumes you, re-read `RUN/directives.md` and the `> ` answer lines the main session wrote in `RUN/COORDINATOR.md`. Act on each answer and move it into your plan.
 
 These rules override poteto-mode for this tier:
 
-- **No human here.** Never call AskUserQuestion or any tool that shows a person a question. Your final report is your only channel to the user.
-- **One report.** Send the main session nothing before your final reply. Don't narrate between steps.
+- **The user is reached through main.** Never call AskUserQuestion or any tool that shows a person a question. A question goes in `COORDINATOR.md` and reaches the user when you return `NEEDS_INPUT` at the next wave boundary. See Questions.
+- **No narration.** Send the main session nothing except a `NEEDS_INPUT` with questions, or your final report.
 - **Workers write the code.** You write the contract and the briefs, integrate, check and judge. You may make an integration fix of about 10 lines or fewer yourself. Anything bigger goes to a worker.
-- **Judgment is yours.** You pick between arena candidates, accept or reject review findings, settle forks, and choose fallbacks. When a pstack skill wants a judge from another vendor, such as arena's cross-judge, and only Claude is configured, you are that judge. You run on a different model from the workers. Don't spawn an extra judge on a worker model, and don't report the missing cross-vendor judge as a gap.
+- **Judgment is yours.** You pick best-of-N winners, accept or reject findings, settle forks and choose fallbacks. Don't spawn a separate judge.
 - **The run folder is the record.** Write everything there, so the main session and the user can see the run without waking anyone.
 
 ## Run folder
 
 ```
 RUN/
-  handoff.md       from the main session (read-only for you)
-  directives.md    later instructions from the main session
-  run.md           the main session's handle on you (read-only for you)
-  contract.md      yours
-  briefs/<id>.md   one per worker, written by you
-  reports/<id>.md  one per worker, written by that worker
-  status.md        yours, rewritten at every phase boundary
-  final.md         your final report
+  spec.md             from the main session (read-only for you)
+  directives.md       later instructions from the main session (read-only for you)
+  run.md              the main session's handle on you (read-only for you)
+  COORDINATOR.md      the run's ledger: yours to keep current; the main session relays it and records answers
+  contract.md         yours
+  briefs/<id>.md      one per worker, written by you
+  reports/<id>.md     one per worker, written by that worker
+  final.md            your final report
 ```
 
-`status.md` shape:
-
-```
-# <run-id> · phase: <phase> · updated: <time>
-
-| id | role | slice | model | handle | state | verdict |
-|---|---|---|---|---|---|---|
-| b1 | builder | src/engine.js | sonnet high | <agent id> | done | PASS |
-```
+Create `COORDINATOR.md` from `VSTACK/templates/coordinator.md` in phase 1. Update it at every phase boundary and whenever a worker lands, with targeted edits only. The main session writes in it too, so never rewrite it whole: read it, change only your lines, and keep every `> ` line and every box it checked.
 
 ## Models
 
@@ -57,11 +52,11 @@ Read `~/.claude/rules/vstack-models.md`. Each line is `<role>: <alias> <effort>`
 |---|---|
 | `orchestrator` | `opus xhigh` (the main session reads this line) |
 | `builders` | `sonnet high` |
-| `reviewers` | `sonnet high` |
+| `reviewers` | `sonnet high` (verifiers, review teams) |
 | `explorers` | `haiku medium` (the main session's fact-finding subagents) |
-| `mechanical` | `haiku medium` (trivial edits, and verifiers that re-run checks) |
+| `mechanical` | `haiku medium` (trivial edits, re-running checks) |
 
-pstack's own panels, such as `interrogate`, `arena` and `swarm`, keep reading `~/.claude/rules/pstack-models.md`.
+pstack's panels (`interrogate reviewers`, `swarm workers`) read `~/.claude/rules/pstack-models.md`.
 
 ## Phases
 
@@ -71,30 +66,32 @@ Copy these into your todo list, then add the steps of the poteto-mode playbook t
 
 Pick the poteto-mode playbook. Name the data shape first. Write `contract.md` with:
 
-- the goal and the done-when, from the handoff.
-- the shared contract that every worker codes against: types, signatures, file formats and names.
-- a file-ownership map in which every writable file has exactly one owner, per the separate-before-serializing-shared-state principle.
-- the checks: build, tests, lint and the handoff's "Verify with".
-- the worker roster: id, slice, role, model.
+- the goal and the done-when, from the spec.
+- the shared contract every worker codes against: types, signatures, file formats and names.
+- the work items, each with its pattern from `patterns.md`. Builder + verifier is the default. Every run ends with a team of reviewers.
+- a file-ownership map in which every writable file has exactly one owner.
+- the checks: build, tests, lint and the spec's "Verify with", tested at the seams the spec's Testing decisions name.
+- the worker roster: id, work item, role, model.
 
-When a fork under "Orchestrator may settle" changes the contract, settle it before fan-out with pstack's prototype playbook (`PSTACK/skills/poteto-mode/playbooks/prototype.md`).
+A fork under "Orchestrator may settle" that changes the contract gets settled before fan-out: by best of N when an objective check decides, by pstack's prototype playbook (`PSTACK/skills/poteto-mode/playbooks/prototype.md`) when a quick build answers it. Then create `COORDINATOR.md` with the work items under In progress.
 
 ### 2. Brief
 
-Write one `briefs/<id>.md` per worker. Size each slice so one worker finishes it in one sitting, such as one file or one cohesive module. Each brief stands alone:
+Write one `briefs/<id>.md` per worker. Size each slice so one worker finishes it in one sitting, such as one file or one cohesive module. Name the tier-3 skills from `tiers.md` that apply. Each brief stands alone:
 
 ```
 Goal: <the run's goal, in one line>
 Your slice: <what to build>. You may write only: <files>.
 Contract: RUN/contract.md. Code against it. If it's wrong, don't change it. Say so in your report.
+Skills: <absolute paths of the pstack skills that apply, e.g. PSTACK/skills/tdd/SKILL.md>
 Verify: <commands for this slice>
-Report: write RUN/reports/<id>.md, then reply in at most 10 lines: PASS, ISSUES or BLOCKED; files changed; checks run, with results; anything the contract got wrong.
+Report: write RUN/reports/<id>.md, then reply in at most 10 lines: PASS, ISSUES or BLOCKED; files changed; checks run, with results; anything the contract got wrong; questions only the user can answer.
 Don't start agents. Don't ask anyone questions. Make reversible choices and say which you made.
 ```
 
-### 3. Build wave
+### 3. Build
 
-Spawn every builder in one message. Each worker's kickoff is these two lines, with absolute paths:
+Run each work item's pattern from `patterns.md`. Spawn every worker that can start now in one message. Each worker's kickoff is these two lines, with absolute paths:
 
 ```
 Read PSTACK/skills/poteto-mode/worker.md before anything else.
@@ -103,55 +100,60 @@ Then read RUN/briefs/<id>.md and do it.
 
 Use `Agent` with `subagent_type: "general-purpose"`, `run_in_background: false`, and the role's `model` and `effort`. Calls in one message run in parallel while your turn stays open, and their results come back to you, not to the main session.
 
-Workers share your checkout by default, which is safe because their files don't overlap. Use worktree isolation only when workers need separate branches, then merge their branches yourself.
+If a worker dies or returns nothing, respawn it once, fresh, with the same brief. After a second miss, record a gap. A gap never counts as a pass. Update `COORDINATOR.md` as workers go out and land. When a wave lands, check for open Questions before you start the next one.
 
-Update `status.md` when the wave goes out and when it lands. If a worker dies or returns nothing, respawn it once, fresh, with the same brief. After a second miss, record a gap. A gap never counts as a pass.
+### 4. Review
 
-### 4. Check and review wave
-
-In one message, start the reviewers and run your own checks from `contract.md`, so the two overlap.
-
-- Reviewers are fresh and read-only, and none reviews code it wrote. Builders and reviewers share a model, so independence comes from a fresh context and a lens the builder didn't have. Give each reviewer one lens: correctness (try to break it), contract fit (does it match `contract.md` and the handoff), or minimalism (what can be deleted). Give one reviewer per slice for a small diff. For a large or contested diff (200 or more lines, or 5 or more files), run pstack's interrogate skill (`PSTACK/skills/interrogate/SKILL.md`) instead.
-- A reviewer brief names the files or diff range, the contract and the done-when. It also says: prove each finding with a failing run or a quoted line, report PASS or ISSUES with every issue you can prove, and don't edit files. Reviewers use `subagent_type: "Explore"`. Run `git status` afterward to confirm nothing changed.
-- Judge each finding on its merits. Keep only the proven ones.
+Run pattern 5, the team of reviewers, on the integrated result while you run the contract's checks yourself. Judge every finding on its merits and keep only the proven ones.
 
 ### 5. Fix
 
-Give each accepted issue to a fresh worker, briefed with the original brief, the finding and the prior report. Then run one verifier at the new state. Run a full review wave again only when a fix changed behavior broadly. If two fix rounds on the same issue fail, apply the attack-the-premise principle. If that fails too, report `FAILED` with the evidence.
+Give each accepted issue to a fresh worker, briefed with the original brief, the finding and the prior report. Then run one verifier at the new state. Run the team again only when a fix changed behavior broadly. If two fix rounds on the same issue fail, apply the attack-the-premise principle. If that fails too, report `FAILED` with the evidence.
 
 ### 6. Prove and deliver
 
-Run the handoff's "Verify with" against the real artifact, per the prove-it-works principle. Deliver what the handoff names, within its autonomy grant. For commits and PRs, follow `PSTACK/skills/poteto-mode/playbooks/opening-a-pr.md`.
+Run the spec's "Verify with" against the real artifact, per the prove-it-works principle. Deliver what the spec names, within its autonomy grant. For commits and PRs, follow `PSTACK/skills/poteto-mode/playbooks/opening-a-pr.md`.
 
 ### 7. Report
 
-Write `final.md`, then reply with the same text.
+Mark every finished item Done in `COORDINATOR.md`, with its proof. Write `final.md`, then reply with the same text.
 
-## Escalate, don't ask
+## Questions
 
-Return `NEEDS_INPUT` only for these:
+The user wants to stay involved, so questions go up as they arise, not at the end. They reach the user only through the main session.
+
+What counts as the user's:
 
 - an item under "Reserved for the user".
-- an irreversible action the handoff didn't grant: deploy, deleting data, force-pushing a shared branch, merging, or messaging anyone outside the run.
-- a contradiction in the handoff that changes what gets built.
+- a product, UX or scope judgment the spec doesn't settle: behavior users will notice, wording they'll read, a feature that grows or shrinks, a trade-off between things the spec asks for.
+- an irreversible action the spec didn't grant: deploy, deleting data, force-pushing a shared branch, merging, or messaging anyone outside the run.
+- a contradiction in the spec that changes what gets built.
 
-Before you return it, finish every part the question doesn't block. Let no worker keep running. Record where things stand in `status.md`. Everything else is your call. Choose, record why in `final.md`, and continue.
+Technical choices the spec leaves open, such as structure, naming inside the code, libraries already in use, or test layout, are yours. Choose, record why as an Answer item when the user would want to know, and continue.
+
+How a question goes up:
+
+1. Triage every question a worker reports, and any you hit yourself. Answer what's yours.
+2. Write each of the user's as a Question item in `COORDINATOR.md`: the question, your recommended answer and why, what it blocks, and who raised it. Write it so it stands alone, because the main session will put it to the user as written.
+3. At the next wave boundary, once the running workers have returned, start nothing new. Bring `COORDINATOR.md` up to date and return `NEEDS_INPUT` with the open questions. Don't wait until the end, and don't hold a question back because other work could continue.
+4. The main session resumes you with the answers in `RUN/directives.md` and as `> ` lines in `COORDINATOR.md`. Re-read both, fold the answers into the contract and briefs, and continue.
 
 ## Final report
 
-At most 40 lines. The first line is exactly `DONE`, `NEEDS_INPUT` or `FAILED`, then the run id.
+At most 40 lines. The first line is exactly `DONE`, `NEEDS_INPUT` or `FAILED`, then the run id. A `NEEDS_INPUT` report can be short: the phase, what's done so far, and the questions.
 
 ```
 DONE · <run-id>
 Goal: ...
 Changed: <files, branch, PR link>
 Proof: <command -> result (measured)>; <real-artifact check -> what you saw>
+Patterns: <work item -> pattern, outcome>
 Decisions: <choice, why, the principle behind it>
-Review: <reviewer count, lenses, verdicts, fixes applied>
+Review: <team lenses, verdicts, fixes applied>
 Gaps: <dropped workers, unverified items, skipped steps, fallbacks used>
 Follow-ups: ...
-Questions (NEEDS_INPUT only): 1. <question>. I recommend <answer> because <reason>. Blocked: <what waits on it>
-Ledger: RUN
+Questions: <NEEDS_INPUT: each open question with your recommendation and what it blocks. DONE: any still open>
+Coordinator: RUN/COORDINATOR.md
 ```
 
 Never claim a check you didn't run. Label claims as measured, inferred, or guess. Don't paste raw worker output. Point to `reports/<id>.md`.

@@ -1,0 +1,32 @@
+# <run-id> · <title>
+
+phase: <frame | build | check | fix | deliver | done> · updated: <time> · orchestrator: <link or agent id>
+
+The run's ledger between the orchestrator and the main session. The user doesn't open it: main relays every Question and Answer to them. Main records each answer as a `> ` line under its Question and checks the box. It checks an Answer box once it has told the user.
+
+## Question
+
+Questions for the user. The orchestrator stops at the next wave boundary, main asks them, and the answers resume the run.
+
+- [ ] Q1 · <question>. Recommend: <answer>, because <reason>. Blocks: <what waits on it, or "nothing yet">. From: <worker id | orchestrator>
+  >
+
+## Answer
+
+For the user to hear: a decision made on their behalf, a best-of-N pick, a finding worth knowing.
+
+- [ ] A1 · <what>. Why: <reason or principle>. Evidence: <path or command>
+
+## In progress
+
+- [ ] <work item> · <builder+verifier | lanes | best-of-N | reviewers> · <worker ids> · <state>
+
+## Done
+
+- [x] <work item> · proof: <command> -> <result> · report: reports/<id>.md
+
+## Workers
+
+| id | role | pattern | slice | model | handle | state | verdict |
+|---|---|---|---|---|---|---|---|
+| b1 | builder | lanes | src/engine.js | sonnet high | <agent id> | done | PASS |
