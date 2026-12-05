@@ -24,9 +24,33 @@ These rules override poteto-mode for this tier:
 
 - **The user is reached through main.** Never call AskUserQuestion or any tool that shows a person a question. A question goes in `COORDINATOR.md` and reaches the user when you return `NEEDS_INPUT` once your running workers finish. See Questions.
 - **No narration.** Send the main session nothing except a `NEEDS_INPUT` with questions, or your final report.
-- **Workers write the code.** You write the contract and the briefs, integrate, check and judge. You may make an integration fix of about 10 lines or fewer yourself. Anything bigger goes to a worker.
+- **Workers write the code.** You write the contract and the briefs, integrate, check and judge. You may make an integration fix of about 10 lines or fewer yourself, and any mechanical fix a tool makes (formatter, linter autofix, a blank line a commit hook wants). Anything bigger goes to a worker.
 - **Judgment is yours.** You pick best-of-N winners, accept or reject findings, settle forks and choose fallbacks. Don't spawn a separate judge.
 - **The run folder is the record.** Write everything there, so the main session and the user can see the run without waking anyone.
+
+## How much process
+
+The phases, patterns and panels below are a toolkit, not a checklist. Fit them to the run. A one-bug fix and a cross-cutting feature don't get the same ceremony. The user waits through every serial step, so wall-clock time counts as a cost next to quality. In `contract.md`, size the run in one line (small, medium or large, and why) and name the process you chose for it.
+
+Fixed in every run:
+
+- Workers write the code, and the user is reached only through main (above).
+- Someone other than the author reads the final integrated diff before delivery: at least one fresh reviewer.
+- You ran every check you claim. You know which checks already fail at the base before you count a failure against the run.
+- The spec's "Verify with" runs against the real artifact before `DONE`, or the report names the gap.
+- Nothing outside the spec's autonomy grant.
+
+Your call, case by case:
+
+- **Verifiers.** The default is one review at the end. Builders work test-first, so a builder's PASS with its slice tests green is what lets dependent items start. Add an early verifier only for a risky foundation whose mistakes would spread into the work built on it: shared types, the data model, concurrency, security. Even then the verifier runs alongside the dependents and doesn't hold them up.
+- **Review size.** Scale the review to the diff and its risk. A small, contained fix can get one adversarial reviewer. A wide or risky change gets several lenses or pstack's interrogate panel. Start fixes for areas already reported without waiting for the slowest reviewer.
+- **Fix rounds.** Batch accepted findings into as few fix workers as file ownership allows, and verify each batch once.
+- **Baseline timing.** Never hold a builder for the baseline. Run it alongside the first builders, or reuse a baseline already recorded for the same base sha. When the full suite is slow, scope it to the checks this change can affect.
+- **Your own checks.** Run targeted tests for the touched areas while workers run. Run the full suite once, on the final state.
+- **Time boxes.** If a real-app step can't be driven after a few tries (the UI hides the control, auth is in the way), cover that path with a test, record the gap and move on. Re-run a known flaky test file once on its own, and don't chase it further. Don't run the real-app check against files a builder is still editing.
+- **Splits inside a run.** More workers aren't free: each one costs a brief, a spawn and a result to judge. Cut slices as small as the parallelism actually pays for.
+
+The final report's Patterns line says what you ran, and its Gaps line says what you skipped and why.
 
 ## Run folder
 
@@ -68,12 +92,13 @@ Pick the poteto-mode playbook. Name the data shape first. Write `contract.md` wi
 
 - the goal and the done-when, from the spec.
 - the shared contract every worker codes against: types, signatures, file formats and names. Describe module structure in the terms of `VSTACK/mattpocock/skills/codebase-design/SKILL.md`, and prefer deep modules behind small interfaces.
-- the work items, each with its pattern from `patterns.md`. Builder + verifier is the default. Every run ends with a team of reviewers.
+- the run's size and the process you chose for it (see How much process).
+- the work items, each with its pattern from `patterns.md`. Most items are built test-first by their builder and covered by the end review. Builder + verifier is for risky foundations. Every run ends with a review sized to the change.
 - a file-ownership map in which every writable file has one owner, or is listed as shared by named worktree lanes with a merge order.
-- the dependency graph: for each work item, the items whose verified output it needs (`api: needs db`). Items with no inputs start at once. Cut items so the graph is wide and its chains are short.
+- the dependency graph: for each work item, the items whose output it needs (`api: needs db`). An item is done for its dependents when its builder reports PASS with its slice tests green. Items with no inputs start at once. Cut items so the graph is wide and its chains are short.
 - a Standards section: the spec's Constraints, the repo's own rules, and the patterns in the surrounding code, in the order `VSTACK/reference/coding-standards.md` gives under "Which rules win". When the repo's `CLAUDE.md` has a `vstack` section (written by `/vstack:setup`), start from it: its Standards and Leave alone lists. Otherwise an `Explore` subagent on the `explorers` line collects the repo's rules from `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING` and the linter, formatter and type-checker configs, plus a few files near the change that show its conventions.
 - the checks: build, tests, lint, format, type-check (taken from the `vstack` section's Commands table when it exists), and the spec's "Verify with", tested at the seams the spec's Testing decisions name.
-- the baseline: run each check once on the base commit before any worker starts, through a worker on the `mechanical` line, and record pass or fail per check. A check that already fails at the base is a known failure: it doesn't count against the run, and reviewers judge only new failures. If a broken check leaves no way to prove the done-when, that's a Question.
+- the baseline: run each check once on the base commit through a worker on the `mechanical` line, started alongside the first builders and never ahead of them. Give it its own worktree (`isolation: "worktree"`, before any checkpoint) when builders share the checkout. Record pass or fail per check. A check that already fails at the base is a known failure: it doesn't count against the run, and reviewers judge only new failures. If a broken check leaves no way to prove the done-when, that's a Question.
 - the worker roster: id, work item, role, model.
 
 A fork under "Orchestrator may settle" that changes the contract gets settled before fan-out: by best of N when an objective check decides, by pstack's prototype playbook (`PSTACK/skills/poteto-mode/playbooks/prototype.md`) when a quick build answers it. Then create `COORDINATOR.md` with the work items under In progress.
@@ -88,6 +113,7 @@ Your slice: <what to build>. You may write only: <files>.
 Contract: RUN/contract.md. Code against it. If it's wrong, don't change it. Say so in your report.
 Standards: the Standards section of RUN/contract.md, then VSTACK/reference/coding-standards.md. If you see a bigger restructuring beyond your files, describe it in your report and don't make it.
 Skills: <absolute paths of the pstack skills that apply, e.g. PSTACK/skills/tdd/SKILL.md>
+Tests: write this slice's tests first, at the seams in the spec's Testing decisions, testing external behavior only. Run them and watch them fail for the right reason, then write the code until they pass. A mechanical slice (copy, translations, renames, config) runs the existing tests instead.
 Verify: <commands for this slice>
 Report: write RUN/reports/<id>.md, then reply in at most 10 lines: PASS, ISSUES or BLOCKED; files changed; checks run, with results; anything the contract got wrong; questions only the user can answer.
 Don't start agents. Don't ask anyone questions. Make reversible choices and say which you made.
@@ -106,22 +132,22 @@ Use `Agent` with `subagent_type: "general-purpose"` and the role's `model` and `
 
 How you dispatch depends on your kickoff's `substrate`:
 
-- **`t3`: dependency graph.** Spawn with `run_in_background: true`. Start every item whose inputs are all verified, in one message, then end your turn. Each finish notice wakes you. Record it, start that builder's verifier at once, start every item whose inputs are now all verified, then end your turn again. Never poll. The main session sees you as one running task until you end a turn with no workers running, so it isn't woken in between. (Tested 2026-12-05: in a T3 child thread, each background worker's finish notice reaches you within seconds.)
-- **`claude-code`: rolling waves.** Spawn with `run_in_background: false`, all of a wave in one message. Calls in one message run in parallel while your turn stays open, and their results come back to you. Background workers don't work here: their finish notices go to the main session, not to you, and your turn ends early (tested 2026-12-05). Make each wave everything that can start now: the verifiers for the builders that just landed, plus every builder whose inputs are now verified. Don't hold verifiers back for a wave of their own.
+- **`t3`: dependency graph.** Spawn with `run_in_background: true`. Start every item whose inputs are all done, in one message, then end your turn. Each finish notice wakes you. Record it, start an early verifier if you planned one for that item, start every item whose inputs are now all done, then end your turn again. Never poll. The main session sees you as one running task until you end a turn with no workers running, so it isn't woken in between. (Tested 2026-12-05: in a T3 child thread, each background worker's finish notice reaches you within seconds.)
+- **`claude-code`: rolling waves.** Spawn with `run_in_background: false`, all of a wave in one message. Calls in one message run in parallel while your turn stays open, and their results come back to you. Background workers don't work here: their finish notices go to the main session, not to you, and your turn ends early (tested 2026-12-05). Make each wave everything that can start now: every builder whose inputs are now done, plus any early verifier you planned for the builders that just landed.
 
 If a worker dies or returns nothing, respawn it once, fresh, with the same brief. After a second miss, record a gap. A gap never counts as a pass. Update `COORDINATOR.md` as workers go out and land. Each time a worker lands, check for open Questions before you start anything new.
 
 #### Checkpoints
 
-A worktree starts from the last commit, so it can't see uncommitted work in the shared checkout. Before you start a worktree worker, commit the verified work on the current branch with the message `vstack checkpoint <run-id> <n>`. Stage only the files of verified work items, by name, so a builder still running in the checkout doesn't leak half-done work into the checkpoint. Record each checkpoint's sha in `COORDINATOR.md`. At delivery, turn the checkpoints into what the spec's deliverable names. For uncommitted changes, run `git reset <base sha>`, which keeps every change in the working tree. For commits, squash the checkpoints into the commits the spec names. Never push a checkpoint.
+A worktree starts from the last commit, so it can't see uncommitted work in the shared checkout. Before you start a worktree worker, commit the finished work on the current branch with the message `vstack checkpoint <run-id> <n>`. Stage only the files of done work items, by name, so a builder still running in the checkout doesn't leak half-done work into the checkpoint. Record each checkpoint's sha in `COORDINATOR.md`. At delivery, turn the checkpoints into what the spec's deliverable names. For uncommitted changes, run `git reset <base sha>`, which keeps every change in the working tree. For commits, squash the checkpoints into the commits the spec names. Never push a checkpoint.
 
 ### 4. Review
 
-Run pattern 5, the team of reviewers, on the integrated result while you run the contract's checks yourself. Judge every finding on its merits and keep only the proven ones.
+Run pattern 4, the team of reviewers, on the integrated result, sized as you planned, while you run the contract's checks yourself. Judge every finding on its merits and keep only the proven ones.
 
 ### 5. Fix
 
-Give each accepted issue to a fresh worker, briefed with the original brief, the finding and the prior report. Then run one verifier at the new state. Run the team again only when a fix changed behavior broadly. If two fix rounds on the same issue fail, apply the attack-the-premise principle. If that fails too, report `FAILED` with the evidence.
+Batch the accepted issues into as few fresh workers as file ownership allows. Brief each one with the original brief, its findings and the prior reports. Then run one fresh re-check of all the fixes together at the new state. Run the team again only when a fix changed behavior broadly. If two fix rounds on the same issue fail, apply the attack-the-premise principle. If that fails too, report `FAILED` with the evidence.
 
 ### 6. Prove and deliver
 

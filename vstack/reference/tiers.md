@@ -79,6 +79,7 @@ The orchestrator names the paths that apply in each brief. Every brief names `wo
 |---|---|
 | Every worker | `poteto-mode/worker.md` |
 | Every builder | The contract's Standards section, then `VSTACK/reference/coding-standards.md` |
+| Every builder of logic | Test-first at the spec's seams, per the brief's Tests line |
 | A bug with a cheap local test target | `tdd` |
 | Any `.ts` or `.tsx` file | `typescript-best-practices` |
 | Docs, a README, a PR body or a commit message | `technical-writing`, then `unslop` |

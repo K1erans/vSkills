@@ -56,7 +56,7 @@ It then:
 
 1. **Frames:** writes `contract.md`. It holds the shared types and interfaces, the work items with a pattern for each, and the dependency graph (`api: needs db`). It also gives one owner per writable file, or a shared file with its worktree lanes and merge order, plus the checks and the worker roster.
 2. **Briefs:** writes one self-contained brief per worker, naming the skills that apply, such as tdd or typescript-best-practices.
-3. **Builds:** starts all ready work along the dependency graph (see [Parallelism](#parallelism)). Every worker first reads pstack's `worker.md`. Before starting a worktree worker, the orchestrator commits a checkpoint of the verified files, because a worktree starts from the last commit. At delivery, the checkpoints become whatever the spec asked for: uncommitted changes or clean commits.
+3. **Builds:** starts all ready work along the dependency graph (see [Parallelism](#parallelism)). Every worker first reads pstack's `worker.md`. Before starting a worktree worker, the orchestrator commits a checkpoint of the finished files, because a worktree starts from the last commit. At delivery, the checkpoints become whatever the spec asked for: uncommitted changes or clean commits.
 
 ### 5. Questions come up as they arise
 
@@ -73,7 +73,9 @@ Technical choices the spec leaves open are the orchestrator's: code structure, n
 
 ### 6. Review, fix, prove (orchestrator)
 
-When every work item is verified, a team of reviewers checks the integrated result while the orchestrator runs the checks itself. It keeps only findings proven with a failing run or a quoted line, and sends each one to a fresh worker to fix. Then it runs the spec's "verify with" against the real thing and delivers what the spec names, within the autonomy you granted.
+Builders work test-first, so a slice is done when its own tests pass, and the work built on it starts straight away. Only a risky foundation, such as shared types or the data model, gets an early verifier, and that verifier doesn't hold anything up. When every work item is done, a review checks the integrated result while the orchestrator runs the checks itself. The orchestrator sizes the review to the change: one fresh reviewer for a small fix, a full team for a wide or risky one. It keeps only findings proven with a failing run or a quoted line, and batches them into as few fix workers as it can.
+
+How much process a run gets is the orchestrator's call. A few things are fixed: workers write the code, a fresh reviewer reads the final diff, every claimed check was actually run, and the spec's "verify with" runs against the real thing. Verifiers per slice, review size, fix batching, when the baseline runs, and time limits on stuck steps are judged per run and listed in the report. Then it runs the spec's "verify with" against the real thing and delivers what the spec names, within the autonomy you granted.
 
 ### 7. Result (main)
 
@@ -90,7 +92,7 @@ vstack runs as much in parallel as the work allows, at every level:
 | Grilling | Explorer subagents look up facts while main keeps asking the questions that don't depend on them. |
 | Runs | A spec whose parts share no files, no interfaces and no order becomes several runs, one orchestrator each, in separate worktrees. Main merges their branches at the end. |
 | Lanes | Builders work in parallel. Lanes that need the same file each get a worktree instead of queueing, and the orchestrator merges them in a set order. |
-| Dispatch | In T3, each item starts the moment its inputs are verified, and each verifier starts the moment its builder finishes. In plain Claude Code, rolling waves start everything that's ready at once. |
+| Dispatch | In T3, each item starts the moment the items it needs pass their own tests. In plain Claude Code, rolling waves start everything that's ready at once. |
 | Review | The team of reviewers runs together, alongside the orchestrator's own checks. |
 
 Parallel runs and worktree lanes, on a task with two independent halves where two lanes share `routes.ts`:
@@ -103,7 +105,7 @@ The dispatch difference comes from a test. A T3 orchestrator is told as each bac
 
 ![Waves vs dependency graph](waves-vs-graph.png)
 
-The graph wins on chains (db → api → e2e here), because each step starts as soon as the last is verified, instead of waiting for the slowest worker in a wave. With no dependencies, both finish together. The interactive version is [`waves-vs-graph.html`](waves-vs-graph.html).
+The graph wins on chains (db → api → e2e here), because each step starts as soon as the last is done, instead of waiting for the slowest worker in a wave. With no dependencies, both finish together. The interactive version is [`waves-vs-graph.html`](waves-vs-graph.html).
 
 ## Orchestration patterns
 
@@ -111,10 +113,10 @@ The orchestrator picks a pattern for each work item. Patterns combine, and every
 
 | Pattern | When | How |
 |---|---|---|
-| 1. Builder + verifier | The default. Required for logic, data, security and concurrency. | A fresh verifier sees only the diff, the contract and the done-when, and tries to break the change. Big diffs get pstack's interrogate panel instead. |
+| 1. Builder + verifier | A risky foundation others build on: shared types, the data model, concurrency, security. Everything else is built test-first and left to the end review. | A fresh verifier sees only the diff, the contract and the done-when, and tries to break the change. Big, risky diffs can get pstack's interrogate panel instead. |
 | 2. Split into lanes | The work splits into parts, even when some parts touch the same file | Parallel builders. Lanes with separate files share the checkout. Lanes that share a file each get a worktree, and the orchestrator merges them in a set order. |
 | 3. Best of N | One hard piece with an objective check: a flaky fix, a perf target, a tricky parser | N builders get the same brief in separate worktrees. The check picks the winner, and the rest are discarded. |
-| 4. Team of reviewers | Every run, after integration | One lens per reviewer: correctness, contract fit, blast radius, standards, minimalism. Security or performance lenses are added when relevant. |
+| 4. Team of reviewers | Every run, after integration, sized to the change | Lenses: correctness, contract fit, blast radius, standards, minimalism, plus security or performance when relevant. A small fix can get one reviewer covering the lenses it can fail on. |
 
 ## Coding standards
 

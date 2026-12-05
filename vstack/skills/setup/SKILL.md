@@ -65,7 +65,7 @@ Then make sure the repo can be worked in:
 - **Dependencies.** If the stack has an install step and its output is missing (no `node_modules`, no virtualenv, and so on), run the install command from the lockfile, such as `npm ci`, `pnpm install --frozen-lockfile`, `uv sync` or `cargo fetch`. Never add, upgrade or remove a dependency. If the install fails, report it and carry on.
 - **Working tree.** Report uncommitted changes and the current branch in one line. Don't touch them.
 
-Don't run the build or tests. The orchestrator runs the checks on the base commit at the start of every run, which is fresher than anything setup could record.
+Don't run the build or tests. The orchestrator runs the checks on the base commit during every run, which is fresher than anything setup could record.
 
 ## 3. Write the vstack section
 

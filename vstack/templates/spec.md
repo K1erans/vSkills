@@ -46,7 +46,7 @@ run: <run-id> · program: <program id, or none> · repo: <absolute path> · base
 
 ## Patterns (optional)
 
-- <work item>: <builder + verifier | split into lanes | best of N>. Leave this out and the orchestrator picks. Every run ends with a team of reviewers.
+- <work item>: <builder + verifier | split into lanes | best of N>. Leave this out and the orchestrator picks. Every run ends with a review sized to the change.
 
 ## Reserved for the user
 
