@@ -95,9 +95,34 @@ Both orchestrators ran Opus 5.5 at high effort, at the same time. The tests and 
 - **0.11.1's breaker:** it found the journal-failure hang, and a `setTimeout` overflow for delays over 24.8 days. Both were fixed.
 - **Result:** equal scores, with 0.11.1 about 4.6 times faster on less than half the workers, and better on the one robustness probe run after both arms finished.
 
+## 2026-12-05 · Replicates: tasklog and jobq, 0.9.1 vs 0.11.1
+
+Four orchestrators ran at the same time, all on Opus 5.5 at high effort. Times come from T3 thread timestamps, give or take about a minute.
+
+| | tasklog 0.9.1 | tasklog 0.11.1 | jobq 0.9.1 | jobq 0.11.1 |
+|---|---|---|---|---|
+| Wall clock | about 10m30s | about 9m30s | about 15m20s | about 12m20s |
+| Hidden acceptance tests | 22/22 | 22/22 | 21/21 | 21/21 |
+| Edge battery | 16/16 | 16/16 | 16/16 | 16/16 |
+| Own tests | 41 | 58 | 30 | 55 |
+| Journal write fails mid-run | not applicable | not applicable | keeps going | keeps going |
+
+- **jobq 0.9.1 replicate:** it took 15 minutes, against 46 for the first run. The first run's 23-minute mutation pass is the old protocol's variance: its cost depends on which optional verifiers the orchestrator reaches for.
+- **jobq 0.11.1:** it took 10 and 12 minutes in its two runs.
+- **Replicate pairs:** both pairs tied on every hidden test and battery item, and 0.11.1 was faster in both.
+
+**All runs combined, on tasks whose tests were fixed before any arm ran:**
+
+| | Runs | Hidden tests | Battery | Mean wall clock |
+|---|---|---|---|---|
+| tasklog 0.9.1 | 2 | 22/22, 22/22 | 16/16, 16/16 | about 10m15s |
+| tasklog 0.11.1 | 2 | 22/22, 22/22 | 16/16, 16/16 | about 9m30s |
+| jobq 0.9.1 | 2 | 21/21, 21/21 | 16/16, 16/16 | about 31m (46m and 15m) |
+| jobq 0.11.1 | 2 | 21/21, 21/21 | 16/16, 16/16 | about 11m (10m and 12m) |
+
 ## What the benchmarks say so far
 
-- 0.11.1 never scored below the old protocol: equal or better on every hidden test and battery item, in 5 runs across 3 tasks.
-- It used a third to a half of the workers. Its wall clock was about 2.4 times faster on splitter, about the same on tasklog, and about 4.6 times faster on jobq. The old protocol's cost grows with risk, because it adds verifiers, adversaries and mutation passes. 0.11.1's cost stays nearly flat.
+- 0.11.1 never scored below the old protocol: equal or better on every hidden test and battery item, in 7 runs across 3 tasks. The old protocol had 5 runs.
+- It used a third to a half of the workers. Its wall clock was faster in every head-to-head pair: about 2.4 times on splitter, about 1.1 times on tasklog, and between 1.2 and 4.6 times on jobq. The old protocol's cost grows with risk, because it adds verifiers, adversaries and mutation passes. 0.11.1's cost stays nearly flat.
 - The main quality lever is the breaker and the reader. A single combined reviewer (0.11.0) or no review (solo) misses edge cases that a hostile-input pass catches.
 - A 0.11.1 run took about 7 to 10 minutes on every task here, including jobq. Roughly 2 minutes go to startup (reads and contract), about 3 to building, and about 3 to review. A solo agent finishes a well-specified small task in under a minute but misses edge cases when the spec leaves them open.
