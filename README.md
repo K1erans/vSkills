@@ -12,6 +12,14 @@ Everything you need from a run comes back to the main thread.
 
 An interactive version of the chart is in [`docs/vstack-flow.html`](docs/vstack-flow.html). The full walkthrough is in [`docs/guide.md`](docs/guide.md).
 
+## Start to end
+
+One run, from `/vstack:setup` to the result, with the step each tier owns:
+
+![vstack start to end](docs/end-to-end-flow.png)
+
+The interactive version is [`docs/end-to-end-flow.html`](docs/end-to-end-flow.html).
+
 ## Parallel by default
 
 vstack runs as much at once as the work allows:

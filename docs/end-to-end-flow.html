@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vstack end to end</title>
+<style>
+  :root {
+    --ef-bg: var(--background, #ffffff);
+    --ef-fg: var(--foreground, #1c1c1e);
+    --ef-muted: var(--muted-foreground, #6b6b72);
+    --ef-card: var(--card, #ffffff);
+    --ef-border: var(--border, #d4d4d8);
+    --ef-user: var(--chart-2, #c7811a);
+    --ef-main: var(--chart-1, #2f6fde);
+    --ef-orch: var(--chart-3, #1a9c6c);
+    --ef-work: var(--chart-5, #9a4fd6);
+    --ef-font: var(--font-sans, system-ui, -apple-system, "Segoe UI", sans-serif);
+    --ef-mono: var(--font-mono, ui-monospace, "SFMono-Regular", Menlo, monospace);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ef-bg: var(--background, #0c0c0e);
+      --ef-fg: var(--foreground, #ececf0);
+      --ef-muted: var(--muted-foreground, #a0a0aa);
+      --ef-card: var(--card, #1f1f23);
+      --ef-border: var(--border, #3a3a42);
+    }
+  }
+  body { margin: 0; padding: 16px; background: var(--ef-bg); font-family: var(--ef-font); color: var(--ef-fg); }
+  svg { display: block; width: 100%; height: auto; max-width: 760px; margin: 0 auto; }
+  .box { fill: var(--ef-card); stroke: var(--ef-border); stroke-width: 1.6; }
+  .user { stroke: var(--ef-user); }
+  .main { stroke: var(--ef-main); }
+  .orch { stroke: var(--ef-orch); }
+  .work { stroke: var(--ef-work); }
+  .group { fill: none; stroke: var(--ef-orch); stroke-width: 1.2; stroke-dasharray: 6 4; }
+  .t { font-size: 13px; font-weight: 600; fill: var(--ef-fg); text-anchor: middle; }
+  .s { font-size: 11px; fill: var(--ef-muted); text-anchor: middle; }
+  .m { font-family: var(--ef-mono); font-size: 11px; fill: var(--ef-fg); text-anchor: middle; }
+  .lbl { font-size: 11px; fill: var(--ef-muted); }
+  .hdr { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+  .ln { fill: none; stroke: var(--ef-muted); stroke-width: 1.3; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 760 1190" role="img" aria-label="vstack from start to end: setup, grilling, spec, dispatch, the orchestrator's seven phases with workers and questions, then main checks the result and reports to you.">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="var(--ef-muted)"/>
+    </marker>
+  </defs>
+
+  <!-- legend -->
+  <g class="lbl">
+    <rect x="70" y="9" width="12" height="12" rx="3" class="box user"/><text x="88" y="19">You</text>
+    <rect x="170" y="9" width="12" height="12" rx="3" class="box main"/><text x="188" y="19">Main thread · tier 1</text>
+    <rect x="340" y="9" width="12" height="12" rx="3" class="box orch"/><text x="358" y="19">Orchestrator · tier 2</text>
+    <rect x="520" y="9" width="12" height="12" rx="3" class="box work"/><text x="538" y="19">Workers · tier 3</text>
+  </g>
+
+  <!-- setup -->
+  <rect x="60" y="44" width="420" height="50" rx="8" class="box main" style="stroke-dasharray:5 3"/>
+  <text x="270" y="65" class="t">Once per repo: /vstack:setup</text>
+  <text x="270" y="82" class="s">models · repo ready · vstack section in CLAUDE.md</text>
+  <path d="M270 94 V114" class="ln" marker-end="url(#a)"/>
+
+  <!-- start -->
+  <rect x="120" y="116" width="300" height="36" rx="18" class="box user" style="stroke-width:2"/>
+  <text x="270" y="139" class="t">You type /vstack:main with the ask</text>
+  <path d="M270 152 V172" class="ln" marker-end="url(#a)"/>
+
+  <!-- grill -->
+  <rect x="60" y="174" width="420" height="66" rx="8" class="box main"/>
+  <text x="270" y="196" class="t">Grill with docs</text>
+  <text x="270" y="213" class="s">rounds of questions, each with a recommended answer</text>
+  <text x="270" y="229" class="s">facts from an explorer · GLOSSARY.md and ADRs written live</text>
+  <rect x="520" y="180" width="220" height="54" rx="8" class="box user"/>
+  <text x="630" y="203" class="t">You answer each round</text>
+  <text x="630" y="220" class="s">until you confirm it’s shared</text>
+  <path d="M480 196 H518" class="ln" marker-end="url(#a)"/>
+  <path d="M520 220 H482" class="ln" marker-end="url(#a)"/>
+  <path d="M270 240 V262" class="ln" marker-end="url(#a)"/>
+
+  <!-- spec -->
+  <rect x="60" y="264" width="420" height="66" rx="8" class="box main"/>
+  <text x="270" y="286" class="t">Write the spec</text>
+  <text x="270" y="303" class="m">RUN/spec.md</text>
+  <text x="270" y="319" class="s">seeded from the vstack section · 10-line summary for you</text>
+  <rect x="520" y="274" width="220" height="46" rx="8" class="box user"/>
+  <text x="630" y="294" class="t">Your go is the sign-off</text>
+  <text x="630" y="310" class="s">or ask for changes</text>
+  <path d="M480 288 H518" class="ln" marker-end="url(#a)"/>
+  <path d="M520 308 H482" class="ln" marker-end="url(#a)"/>
+  <path d="M270 330 V348" class="ln" marker-end="url(#a)"/>
+
+  <!-- split -->
+  <polygon points="270,350 360,378 270,406 180,378" class="box main"/>
+  <text x="270" y="382" class="t">Split into parts?</text>
+  <text x="372" y="374" class="lbl">yes: one spec and one run per part,</text>
+  <text x="372" y="388" class="lbl">each in its own worktree</text>
+  <text x="96" y="382" class="lbl">no: one run</text>
+  <path d="M270 406 V428" class="ln" marker-end="url(#a)"/>
+
+  <!-- dispatch -->
+  <rect x="60" y="430" width="420" height="54" rx="8" class="box main"/>
+  <text x="270" y="452" class="t">Dispatch one orchestrator per run</text>
+  <text x="270" y="470" class="s">T3: delegate_task · Claude Code: Agent</text>
+  <text x="520" y="452" class="lbl">Main goes quiet: it gives you a</text>
+  <text x="520" y="466" class="lbl">/compact line and never polls</text>
+  <path d="M270 484 V512" class="ln" marker-end="url(#a)"/>
+
+  <!-- orchestrator group -->
+  <rect x="40" y="514" width="460" height="412" rx="12" class="group"/>
+  <text x="60" y="536" class="hdr" style="fill:var(--ef-orch)">Orchestrator · runs poteto-mode</text>
+
+  <g>
+    <rect x="60" y="546" width="420" height="42" rx="8" class="box orch"/>
+    <text x="270" y="563" class="t">1 · Frame</text>
+    <text x="270" y="579" class="s">contract · ownership · dependency graph · standards · baseline</text>
+    <path d="M270 588 V598" class="ln" marker-end="url(#a)"/>
+
+    <rect x="60" y="600" width="420" height="42" rx="8" class="box orch"/>
+    <text x="270" y="617" class="t">2 · Brief</text>
+    <text x="270" y="633" class="s">one stand-alone brief per worker</text>
+    <path d="M270 642 V652" class="ln" marker-end="url(#a)"/>
+
+    <rect x="60" y="654" width="420" height="42" rx="8" class="box orch"/>
+    <text x="270" y="671" class="t">3 · Build <tspan class="s" style="font-weight:400">· T3: graph · Claude Code: waves</tspan></text>
+    <text x="270" y="687" class="s">per item: builder + verifier (default), lanes or best of N</text>
+    <path d="M270 696 V706" class="ln" marker-end="url(#a)"/>
+
+    <rect x="60" y="708" width="420" height="42" rx="8" class="box orch"/>
+    <text x="270" y="725" class="t">4 · Review</text>
+    <text x="270" y="741" class="s">team: correctness · contract · blast radius · standards · minimalism</text>
+    <path d="M270 750 V760" class="ln" marker-end="url(#a)"/>
+
+    <rect x="60" y="762" width="420" height="42" rx="8" class="box orch"/>
+    <text x="270" y="779" class="t">5 · Fix</text>
+    <text x="270" y="795" class="s">a fresh worker per accepted finding, then a verifier</text>
+    <path d="M270 804 V814" class="ln" marker-end="url(#a)"/>
+
+    <rect x="60" y="816" width="420" height="42" rx="8" class="box orch"/>
+    <text x="270" y="833" class="t">6 · Prove and deliver</text>
+    <text x="270" y="849" class="s">Verify with on the real artifact · deliver within the autonomy line</text>
+    <path d="M270 858 V868" class="ln" marker-end="url(#a)"/>
+
+    <rect x="60" y="870" width="420" height="42" rx="8" class="box orch"/>
+    <text x="270" y="887" class="t">7 · Report</text>
+    <text x="270" y="903" class="m">final.md → DONE or FAILED</text>
+  </g>
+
+  <!-- questions -->
+  <rect x="520" y="546" width="220" height="118" rx="8" class="box user"/>
+  <text x="630" y="568" class="t">Questions, as they arise</text>
+  <text x="630" y="588" class="s">your calls go in COORDINATOR.md</text>
+  <text x="630" y="605" class="s">workers finish → NEEDS_INPUT</text>
+  <text x="630" y="622" class="s">main asks you, recommendation first</text>
+  <text x="630" y="639" class="s">answers resume the same run</text>
+  <text x="630" y="655" class="s">as often as needed</text>
+  <path d="M500 580 H518" class="ln" marker-end="url(#a)"/>
+  <path d="M520 636 H502" class="ln" marker-end="url(#a)"/>
+
+  <!-- workers -->
+  <rect x="520" y="708" width="220" height="140" rx="8" class="box work"/>
+  <text x="630" y="730" class="t">Workers</text>
+  <text x="630" y="752" class="s">read worker.md and their brief</text>
+  <text x="630" y="770" class="s">builders · verifiers · reviewers</text>
+  <text x="630" y="788" class="s">write the code, run the checks</text>
+  <text x="630" y="806" class="m">RUN/reports/&lt;id&gt;.md</text>
+  <text x="630" y="824" class="s">results stop at the orchestrator</text>
+  <path d="M480 675 H630 V706" class="ln" marker-end="url(#a)"/>
+  <text x="540" y="692" class="lbl">briefs</text>
+  <path d="M520 783 H482" class="ln" marker-end="url(#a)"/>
+
+  <path d="M270 926 V948" class="ln" marker-end="url(#a)"/>
+
+  <!-- wake -->
+  <rect x="60" y="950" width="420" height="66" rx="8" class="box main"/>
+  <text x="270" y="972" class="t">Main wakes and checks</text>
+  <text x="270" y="989" class="s">re-runs the cheapest decisive check against Done when</text>
+  <text x="270" y="1005" class="s">split: merges the branches, runs every part’s checks</text>
+  <path d="M270 1016 V1038" class="ln" marker-end="url(#a)"/>
+
+  <polygon points="270,1040 350,1068 270,1096 190,1068" class="box main"/>
+  <text x="270" y="1072" class="t">Holds up?</text>
+  <path d="M190 1068 H20 V457 H58" class="ln" marker-end="url(#a)"/>
+  <text x="14" y="760" class="lbl" transform="rotate(-90 14 760)" text-anchor="middle">no: a fix run with a fresh orchestrator</text>
+  <path d="M270 1096 V1118" class="ln" marker-end="url(#a)"/>
+  <text x="277" y="1111" class="lbl">yes</text>
+
+  <!-- end -->
+  <rect x="90" y="1120" width="360" height="54" rx="27" class="box user" style="stroke-width:2"/>
+  <text x="270" y="1142" class="t">You get the result</text>
+  <text x="270" y="1160" class="s">what changed · proof · decisions made for you · links</text>
+</svg>
+</body>
+</html>

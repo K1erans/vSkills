@@ -4,6 +4,12 @@ This guide explains how a vstack run works from your first message to the result
 
 ![vstack run flow](vstack-flow.png)
 
+The same run step by step, from `/vstack:setup` to the result:
+
+![vstack start to end](end-to-end-flow.png)
+
+The interactive version is [`end-to-end-flow.html`](end-to-end-flow.html).
+
 ## The three tiers
 
 | Tier | Who | Model | Job |
