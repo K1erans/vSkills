@@ -67,7 +67,7 @@ Technical choices the spec leaves open are the orchestrator's: code structure, n
 
 ### 6. Review, fix, prove (orchestrator)
 
-When every wave is in, a team of reviewers checks the integrated result while the orchestrator runs the checks itself. It keeps only findings proven with a failing run or a quoted line, and sends each one to a fresh worker to fix. Then it runs the spec's "verify with" against the real thing and delivers what the spec names, within the autonomy you granted.
+When every work item is verified, a team of reviewers checks the integrated result while the orchestrator runs the checks itself. It keeps only findings proven with a failing run or a quoted line, and sends each one to a fresh worker to fix. Then it runs the spec's "verify with" against the real thing and delivers what the spec names, within the autonomy you granted.
 
 ### 7. Result (main)
 
