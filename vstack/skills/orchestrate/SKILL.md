@@ -88,24 +88,33 @@ Copy these into your todo list, then add the steps of the poteto-mode playbook t
 
 ### 1. Frame
 
-Pick the poteto-mode playbook. Name the data shape first. Write `contract.md` with:
+Pick the poteto-mode playbook. Name the data shape first.
 
-- the goal and the done-when, from the spec.
+`contract.md` adds what workers need that the spec doesn't already say. Don't restate the spec: no goal, done-when, user stories, decisions or scope. Point to the spec's sections instead. Point to the repo's `CLAUDE.md` `vstack` section rather than copying it. Keep the contract as short as the work allows. Every line costs you time to write and costs each worker time to read.
+
+Write it in two passes, and start building after the first.
+
+1. **First pass:** the shared types and interfaces, the file-ownership map, the dependency graph, and a pointer for Standards. Then write the briefs for the items with no inputs. Create `COORDINATOR.md`, then start those builders and the baseline (see Build). Once a builder has started, the interfaces it codes against are fixed: changing one later is a contract change. So get them right before you launch, and settle any fork that changes them first.
+2. **Second pass, while those builders work:** the rest of the contract, the remaining briefs, and the review plan. Start each later item as soon as its inputs are done.
+
+The contract holds:
+
+- a pointer line: `Goal, done-when, scope and decisions: RUN/spec.md`.
 - the shared contract every worker codes against: types, signatures, file formats and names. Describe module structure in the terms of `VSTACK/mattpocock/skills/codebase-design/SKILL.md`, and prefer deep modules behind small interfaces.
 - the run's size and the process you chose for it (see How much process).
 - the work items, each with its pattern from `patterns.md`. Most items are built test-first by their builder and covered by the end review. Builder + verifier is for risky foundations. Every run ends with a review sized to the change.
 - a file-ownership map in which every writable file has one owner, or is listed as shared by named worktree lanes with a merge order.
 - the dependency graph: for each work item, the items whose output it needs (`api: needs db`). An item is done for its dependents when its builder reports PASS with its slice tests green. Items with no inputs start at once. Cut items so the graph is wide and its chains are short.
-- a Standards section: the spec's Constraints, the repo's own rules, and the patterns in the surrounding code, in the order `VSTACK/reference/coding-standards.md` gives under "Which rules win". When the repo's `CLAUDE.md` has a `vstack` section (written by `/vstack:setup`), start from it: its Standards and Leave alone lists. Otherwise an `Explore` subagent on the `explorers` line collects the repo's rules from `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING` and the linter, formatter and type-checker configs, plus a few files near the change that show its conventions.
-- the checks: build, tests, lint, format, type-check (taken from the `vstack` section's Commands table when it exists), and the spec's "Verify with", tested at the seams the spec's Testing decisions name.
+- a Standards section: the spec's Constraints, the repo's own rules, and the patterns in the surrounding code, in the order `VSTACK/reference/coding-standards.md` gives under "Which rules win". When the repo's `CLAUDE.md` has a `vstack` section (written by `/vstack:setup`), point to its Standards and Leave alone lists, and add only what this change needs beyond them. Otherwise an `Explore` subagent on the `explorers` line collects the repo's rules from `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING` and the linter, formatter and type-checker configs, plus a few files near the change that show its conventions.
+- the checks: build, tests, lint, format, type-check (point to the `vstack` section's Commands table when it exists), and the spec's "Verify with", tested at the seams the spec's Testing decisions name.
 - the baseline: run each check once on the base commit through a worker on the `mechanical` line, started alongside the first builders and never ahead of them. Give it its own worktree (`isolation: "worktree"`, before any checkpoint) when builders share the checkout. Record pass or fail per check. A check that already fails at the base is a known failure: it doesn't count against the run, and reviewers judge only new failures. If a broken check leaves no way to prove the done-when, that's a Question.
 - the worker roster: id, work item, role, model.
 
-A fork under "Orchestrator may settle" that changes the contract gets settled before fan-out: by best of N when an objective check decides, by pstack's prototype playbook (`PSTACK/skills/poteto-mode/playbooks/prototype.md`) when a quick build answers it. Then create `COORDINATOR.md` with the work items under In progress.
+A fork under "Orchestrator may settle" that changes the contract gets settled before the items it touches start: by best of N when an objective check decides, by pstack's prototype playbook (`PSTACK/skills/poteto-mode/playbooks/prototype.md`) when a quick build answers it. Items the fork doesn't touch can start meanwhile. `COORDINATOR.md` lists the work items under In progress, and gains items as the second pass adds them.
 
 ### 2. Brief
 
-Write one `briefs/<id>.md` per worker. Size each slice so one worker finishes it in one sitting, such as one file or one cohesive module. Name the tier-3 skills from `tiers.md` that apply. Each brief stands alone:
+Write one `briefs/<id>.md` per worker: the first wave's in the first pass, and the rest while builders run. Size each slice so one worker finishes it in one sitting, such as one file or one cohesive module. Name the tier-3 skills from `tiers.md` that apply. Each brief stands alone:
 
 ```
 Goal: <the run's goal, in one line>

@@ -54,7 +54,7 @@ The orchestrator reads pstack's poteto-mode in full and works under it. That mea
 
 It then:
 
-1. **Frames:** writes `contract.md`. It holds the shared types and interfaces, the work items with a pattern for each, and the dependency graph (`api: needs db`). It also gives one owner per writable file, or a shared file with its worktree lanes and merge order, plus the checks and the worker roster.
+1. **Frames:** writes `contract.md`, which adds only what the spec doesn't already say. It writes the plan in two passes. It starts the first builders as soon as the shared types, file ownership and their briefs exist, then finishes the rest while they work. The contract holds the shared types and interfaces, the work items with a pattern for each, and the dependency graph (`api: needs db`). It also gives one owner per writable file, or a shared file with its worktree lanes and merge order, plus the checks and the worker roster.
 2. **Briefs:** writes one self-contained brief per worker, naming the skills that apply, such as tdd or typescript-best-practices.
 3. **Builds:** starts all ready work along the dependency graph (see [Parallelism](#parallelism)). Every worker first reads pstack's `worker.md`. Before starting a worktree worker, the orchestrator commits a checkpoint of the finished files, because a worktree starts from the last commit. At delivery, the checkpoints become whatever the spec asked for: uncommitted changes or clean commits.
 
