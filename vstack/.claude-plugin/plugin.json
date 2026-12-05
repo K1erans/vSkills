@@ -1,6 +1,6 @@
 {
   "name": "vstack",
-  "version": "0.4.4",
+  "version": "0.5.0",
   "description": "Three-tier development mode. The main session grills you with docs and writes a spec. An orchestrator runs it with four patterns (builder + verifier, lanes, best of N, team of reviewers) and keeps one COORDINATOR.md checklist for you. Bundles pstack (Lauren Tan, MIT) and three Matt Pocock skills (MIT) as libraries.",
   "author": {
     "name": "K1erans"

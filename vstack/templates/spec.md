@@ -1,6 +1,6 @@
 # <title>
 
-run: <run-id> · repo: <absolute path> · base: <branch>@<sha> · written: <date> · glossary: <path or none> · ADRs: <paths written or touched this session>
+run: <run-id> · program: <program id, or none> · repo: <absolute path> · base: <branch>@<sha> · written: <date> · glossary: <path or none> · ADRs: <paths written or touched this session>
 
 <!-- Part 1 follows MATT/skills/to-spec/SKILL.md. Use the glossary's terms throughout. No file paths or code snippets in part 1, except a prototype snippet that pins a decision. -->
 
@@ -65,3 +65,5 @@ Autonomy: <May it push the branch? Open a PR? It never merges, deploys, deletes 
 ## Context
 
 <File pointers, links, ADRs, prior runs. Give pointers, not pasted content.>
+
+Siblings (split programs only): <run-id>: <its scope, one line each>. Don't touch their scope.

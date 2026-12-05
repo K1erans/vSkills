@@ -47,11 +47,15 @@ Write the spec per `MATT/skills/to-spec/SKILL.md`, with these changes:
 - Don't interview again. Do keep to-spec's one check: confirm the test seams with the user.
 - Part 1 is to-spec's template. Part 2 holds what the orchestrator needs: done-when, verify-with, forks it may settle, what's reserved for the user, constraints, deliverable and autonomy. Fill both from the grilling. Leave no blank the orchestrator would have to ask about.
 
-Show the user a summary of at most 10 lines here: problem, solution, done-when, deliverable, and what's reserved for them, then the path in case they want the full text. Their go is the sign-off. When they ask for changes, edit the file and show what changed.
+**Split into parallel runs when you can.** Several runs side by side finish sooner than one long run. Split the work into one run per part when every part can be built, verified and delivered on its own: no file that two parts write, no type or interface that one part defines and another consumes, and no order between them. A small interface that grilling fixed can be shared: put it in each spec as a decision. When parts are tangled, keep one run, and the orchestrator will use lanes inside it.
+
+For a split, grill once, then write one spec per part, each in its own run folder. Give the runs a shared program id (`<YYYYMMDD-HHMM>-<slug>`) in each spec's header, and list the sibling runs and their scope in each spec's Context. Each part's deliverable is commits on branch `vstack/<run-id>`, not pushed. The program's real deliverable is met at integration (step 6).
+
+Show the user a summary of at most 10 lines here: problem, solution, done-when, deliverable, what's reserved for them, and for a split, one line per run. Then give the path in case they want the full text. Their go is the sign-off. When they ask for changes, edit the file and show what changed.
 
 ### 3. Dispatch
 
-Spawn exactly one orchestrator per run. The kickoff is these lines and nothing else, because the spec carries the rest:
+Spawn exactly one orchestrator per run. For a split, start every run's orchestrator in one message. The kickoff is these lines and nothing else, because the spec carries the rest:
 
 ```
 Read VSTACK/skills/orchestrate/SKILL.md before anything else.
@@ -64,7 +68,7 @@ Write each one as an absolute path.
 - **T3 Code.** Use this when ToolSearch finds `mcp__t3-code__delegate_task`. Call `orchestrator_capabilities` once per thread. Then call `delegate_task` with `mode: "async"`, `role: "implementation"`, `title: "orch: <slug>"`, and `target: {providerInstanceId: "claudeAgent", model: <newest listed id of the orchestrator line's family>, options: {effort: <its effort>}}`. T3 shows the run as a child thread that you and the user can open.
 - **Plain Claude Code.** Call `Agent` with `subagent_type: "vstack:orchestrator"`, the orchestrator line's `model` and `effort`, `run_in_background: true`, and `description: "orch: <slug>"`.
 
-Isolation is `shared` when this run is the only writer to the checkout. Use `worktree` when another run, or the user, writes to the same checkout. In both substrates that is `isolation: "worktree"`. A worktree starts from the last commit, so uncommitted edits stay behind, including a glossary or ADR you just wrote. Commit those first, or say so.
+Isolation is `shared` when this run is the only writer to the checkout. Use `worktree` when another run, or the user, writes to the same checkout. Every run of a split uses `worktree`. In both substrates that is `isolation: "worktree"`. A worktree starts from the last commit, so uncommitted edits stay behind, including a glossary or ADR you just wrote. Commit those first, or say so.
 
 Write `RUN/run.md` with the substrate, the handle (T3 `taskId`, `childThreadId` and `link`, or the agent id), the isolation and the start time. Then tell the user in two or three lines: the run started, its link or id, and that questions will come up here as they arise.
 
@@ -97,9 +101,11 @@ Each time the orchestrator stops, it sends one report. Its first line is `DONE`,
 - **`NEEDS_INPUT`.** The orchestrator hit questions that are the user's and parked at a wave boundary. Expect this more than once per run, because questions come up as they arise. Open with one or two lines on where the run stands, and one line for each unchecked Answer item, then check those boxes. Then ask the open Questions from `COORDINATOR.md` with AskUserQuestion, as written, recommendation first. Write each answer as a `> ` line under its item and to `RUN/directives.md`. Then resume the same orchestrator so it keeps its context. In T3, use `t3_thread_send` to its `childThreadId`, which returns a new `taskId` to record. In plain Claude Code, use `SendMessage` to its agent id.
 - **`FAILED`.** Relay the failure and its evidence in a few lines, with your recommended next step.
 
+**Integrating a split.** As each run of a program finishes, check it as above and tell the user in one line, with a table of the program's runs. When every run is `DONE`, merge their `vstack/<run-id>` branches onto the program's real deliverable target, in the order that leaves the fewest conflicts. If every merge is clean, run the union of the specs' "Verify with". If that passes, deliver what the user asked for (for a PR, follow `PSTACK/skills/poteto-mode/playbooks/opening-a-pr.md`) and give the full result. If a merge conflicts or a check fails, abort the merge and start one integration run. Its spec lists the branches, the merge order, the failing evidence and the combined done-when. Merging branches and running checks is the only repo work you do yourself.
+
 ## Rules
 
-- You don't spawn workers and you don't write a run's code. The orchestrator owns both. Your repo writes are the glossary and ADRs from grilling.
+- You don't spawn workers and you don't write a run's code. The orchestrator owns both. Your repo writes are the glossary and ADRs from grilling, and merging a split's branches.
 - One orchestrator per run. Concurrent runs each get their own `RUN`, and they get worktrees when they share a checkout. When more than one run is open, keep a one-line-per-run table in your replies.
 - Never answer from a report alone. Check one decisive thing first, per pstack's prove-it-works principle (`PSTACK/skills/principle-prove-it-works/SKILL.md`).
 - Write short declarative sentences per `PSTACK/skills/unslop/SKILL.md`. Lead with what changes for the user. Label claims as measured, inferred, or guess.

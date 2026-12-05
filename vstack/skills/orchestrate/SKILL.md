@@ -69,7 +69,8 @@ Pick the poteto-mode playbook. Name the data shape first. Write `contract.md` wi
 - the goal and the done-when, from the spec.
 - the shared contract every worker codes against: types, signatures, file formats and names.
 - the work items, each with its pattern from `patterns.md`. Builder + verifier is the default. Every run ends with a team of reviewers.
-- a file-ownership map in which every writable file has exactly one owner.
+- a file-ownership map in which every writable file has one owner, or is listed as shared by named worktree lanes with a merge order.
+- the dependency order: which work items need another's output first. Everything else starts in the first wave. Aim for the widest first wave the work allows.
 - the checks: build, tests, lint and the spec's "Verify with", tested at the seams the spec's Testing decisions name.
 - the worker roster: id, work item, role, model.
 
@@ -98,9 +99,13 @@ Read PSTACK/skills/poteto-mode/worker.md before anything else.
 Then read RUN/briefs/<id>.md and do it.
 ```
 
-Use `Agent` with `subagent_type: "general-purpose"`, `run_in_background: false`, and the role's `model` and `effort`. Calls in one message run in parallel while your turn stays open, and their results come back to you, not to the main session.
+Use `Agent` with `subagent_type: "general-purpose"`, `run_in_background: false`, and the role's `model` and `effort`. Add `isolation: "worktree"` for worktree lanes and best-of-N builders. Their results name the branch to merge. Calls in one message run in parallel while your turn stays open, and their results come back to you, not to the main session.
 
 If a worker dies or returns nothing, respawn it once, fresh, with the same brief. After a second miss, record a gap. A gap never counts as a pass. Update `COORDINATOR.md` as workers go out and land. When a wave lands, check for open Questions before you start the next one.
+
+#### Checkpoints
+
+A worktree starts from the last commit, so it can't see uncommitted work in the shared checkout. Before any wave that uses worktrees, commit the integrated state on the current branch with the message `vstack checkpoint <run-id> <n>`. Record each checkpoint's sha in `COORDINATOR.md`. At delivery, turn the checkpoints into what the spec's deliverable names. For uncommitted changes, run `git reset <base sha>`, which keeps every change in the working tree. For commits, squash the checkpoints into the commits the spec names. Never push a checkpoint.
 
 ### 4. Review
 

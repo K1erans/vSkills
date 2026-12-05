@@ -34,7 +34,9 @@ Main writes the spec as a Markdown file, `RUN/spec.md`, using Matt Pocock's to-s
 - **Part 1, to-spec's template:** problem, solution, user stories, implementation decisions, testing decisions, out of scope.
 - **Part 2, for the orchestrator:** done when, verify with, forks it may settle, optional patterns, what's reserved for you, constraints, deliverable, and what it may do on its own (push, open a PR).
 
-Main shows you a summary of up to 10 lines. Your go is the sign-off. When you ask for changes, main edits the file and shows you what changed.
+**Parallel runs.** When the work splits into parts that share no files, no interfaces one part defines for another, and no order, main writes one spec per part. Each part gets its own orchestrator in its own worktree, and all of them start at once. Each run delivers commits on its own `vstack/<run-id>` branch. When every run is done, main merges the branches and runs every spec's checks. If that's clean, it delivers what you asked for. Otherwise it starts one integration run. Tangled work stays one run and gets lanes inside it.
+
+Main shows you a summary of up to 10 lines, with one line per run for a split. Your go is the sign-off. When you ask for changes, main edits the file and shows you what changed.
 
 ### 3. Dispatch and compact (main)
 
@@ -48,7 +50,7 @@ It then:
 
 1. **Frames:** writes `contract.md` with the shared types and interfaces, the work items and the pattern for each, one owner per writable file, the checks, and the worker roster.
 2. **Briefs:** writes one self-contained brief per worker, naming the skills that apply, such as tdd or typescript-best-practices.
-3. **Builds:** dispatches workers in waves. Every worker first reads pstack's `worker.md`.
+3. **Builds:** dispatches workers in waves, the first as wide as the dependencies allow. Every worker first reads pstack's `worker.md`. Before any wave that uses worktrees, the orchestrator commits a checkpoint, because a worktree starts from the last commit. At delivery the checkpoints become whatever the spec asked for: uncommitted changes or clean commits.
 
 ### 5. Questions come up as they arise
 
@@ -80,7 +82,7 @@ The orchestrator picks a pattern for each work item. Patterns combine, and every
 | Pattern | When | How |
 |---|---|---|
 | 1. Builder + verifier | The default. Required for logic, data, security and concurrency. | A fresh verifier sees only the diff, the contract and the done-when, and tries to break the change. Big diffs get pstack's interrogate panel instead. |
-| 2. Split into lanes | The work splits into parts whose files don't overlap | Parallel builders, each owning its files, in one wave. |
+| 2. Split into lanes | The work splits into parts, even when some parts touch the same file | Parallel builders in one wave. Lanes with separate files share the checkout. Lanes that share a file each get a worktree, and the orchestrator merges them in a set order. |
 | 3. Best of N | One hard piece with an objective check: a flaky fix, a perf target, a tricky parser | N builders get the same brief in separate worktrees. The check picks the winner, and the rest are discarded. |
 | 4. Team of reviewers | Every run, after integration | One lens per reviewer: correctness, contract fit, blast radius, minimalism. Security or performance lenses are added when relevant. |
 
