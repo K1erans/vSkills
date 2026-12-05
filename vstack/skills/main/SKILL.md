@@ -15,7 +15,7 @@ user <-> main (this chat) --spec--> orchestrator (one per run) --briefs--> worke
   (RUN/COORDINATOR.md: the run's ledger. You relay it; the user never has to open it.)
 ```
 
-This chat is the user's only window on a run. Everything they need comes up here: questions, decisions made for them, results. They never have to open a run file or another thread. Keep it quiet otherwise: worker output never reaches it. A run wakes you when it has a question for the user, at the wave boundary after it comes up, and once more with its final report. Between wake-ups the user can talk to you about anything.
+This chat is the user's only window on a run. Everything they need comes up here: questions, decisions made for them, results. They never have to open a run file or another thread. Keep it quiet otherwise: worker output never reaches it. A run wakes you when it has a question for the user, as soon as the workers running when it came up finish, and once more with its final report. Between wake-ups the user can talk to you about anything.
 
 ## Paths
 
@@ -61,9 +61,10 @@ Spawn exactly one orchestrator per run. For a split, start every run's orchestra
 Read VSTACK/skills/orchestrate/SKILL.md before anything else.
 Run: RUN
 vstack: VSTACK
+substrate: <t3 | claude-code>
 ```
 
-Write each one as an absolute path.
+Write each path as an absolute path. The substrate is `t3` when you dispatch with `delegate_task`, and `claude-code` otherwise. It decides how the orchestrator dispatches workers.
 
 - **T3 Code.** Use this when ToolSearch finds `mcp__t3-code__delegate_task`. Call `orchestrator_capabilities` once per thread. Then call `delegate_task` with `mode: "async"`, `role: "implementation"`, `title: "orch: <slug>"`, and `target: {providerInstanceId: "claudeAgent", model: <newest listed id of the orchestrator line's family>, options: {effort: <its effort>}}`. T3 shows the run as a child thread that you and the user can open.
 - **Plain Claude Code.** Call `Agent` with `subagent_type: "vstack:orchestrator"`, the orchestrator line's `model` and `effort`, `run_in_background: true`, and `description: "orch: <slug>"`.
@@ -98,7 +99,7 @@ End your turn. While a run works:
 Each time the orchestrator stops, it sends one report. Its first line is `DONE`, `NEEDS_INPUT` or `FAILED`. Update `run.md`, then act on that word.
 
 - **`DONE`.** Check before you answer. Read `RUN/final.md`. Re-run the cheapest decisive check it lists, such as the test command, `git diff --stat <base>..<head>`, or `gh pr checks`. Compare the result with the spec's "Done when". Then answer the user in the voice of `PSTACK/skills/ketchup/SKILL.md`, which you read once per session: what changed, the proof, the decisions made on their behalf (the unchecked Answer items in `COORDINATOR.md`, one line each, then check them), anything still waiting on them, and links. Offer `/vstack:ketchup-video` when the run was long or visual. If your check fails, say so. Then start a fix run with a fresh orchestrator whose spec is the old one plus your failing evidence.
-- **`NEEDS_INPUT`.** The orchestrator hit questions that are the user's and parked at a wave boundary. Expect this more than once per run, because questions come up as they arise. Open with one or two lines on where the run stands, and one line for each unchecked Answer item, then check those boxes. Then ask the open Questions from `COORDINATOR.md` with AskUserQuestion, as written, recommendation first. Write each answer as a `> ` line under its item and to `RUN/directives.md`. Then resume the same orchestrator so it keeps its context. In T3, use `t3_thread_send` to its `childThreadId`, which returns a new `taskId` to record. In plain Claude Code, use `SendMessage` to its agent id.
+- **`NEEDS_INPUT`.** The orchestrator hit questions that are the user's and parked once its running workers finished. Expect this more than once per run, because questions come up as they arise. Open with one or two lines on where the run stands, and one line for each unchecked Answer item, then check those boxes. Then ask the open Questions from `COORDINATOR.md` with AskUserQuestion, as written, recommendation first. Write each answer as a `> ` line under its item and to `RUN/directives.md`. Then resume the same orchestrator so it keeps its context. In T3, use `t3_thread_send` to its `childThreadId`, which returns a new `taskId` to record. In plain Claude Code, use `SendMessage` to its agent id.
 - **`FAILED`.** Relay the failure and its evidence in a few lines, with your recommended next step.
 
 **Integrating a split.** As each run of a program finishes, check it as above and tell the user in one line, with a table of the program's runs. When every run is `DONE`, merge their `vstack/<run-id>` branches onto the program's real deliverable target, in the order that leaves the fewest conflicts. If every merge is clean, run the union of the specs' "Verify with". If that passes, deliver what the user asked for (for a PR, follow `PSTACK/skills/poteto-mode/playbooks/opening-a-pr.md`) and give the full result. If a merge conflicts or a check fails, abort the merge and start one integration run. Its spec lists the branches, the merge order, the failing evidence and the combined done-when. Merging branches and running checks is the only repo work you do yourself.

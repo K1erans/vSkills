@@ -1,0 +1,84 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Waves vs dependency graph</title>
+<style>
+:root{--background:#ffffff;--foreground:#18181b;--card:#f6f6f7;--muted-foreground:#6b6b74;--border:#dcdce1;--chart-1:#2563eb;--chart-2:#0d9488;--chart-3:#ca8a04;--chart-4:#9333ea;--chart-5:#dc2626;--font-sans:system-ui,-apple-system,"Segoe UI",sans-serif;--font-mono:ui-monospace,Menlo,Consolas,monospace;--radius:8px}
+@media (prefers-color-scheme: dark){:root{--background:#0c0c0e;--foreground:#f4f4f5;--card:#151518;--muted-foreground:#a1a1aa;--border:#2f2f35;--chart-1:#60a5fa;--chart-2:#2dd4bf;--chart-3:#facc15;--chart-4:#c084fc;--chart-5:#f87171}}
+body{margin:0 auto;padding:16px;max-width:1100px;background:var(--background);color:var(--foreground);font-family:var(--font-sans)}
+.wrap{font-family:var(--font-sans);color:var(--foreground)}
+svg{width:100%;height:auto;display:block}
+.h{font-size:13px;font-weight:700;fill:var(--foreground)}
+.sub{font-size:10.5px;fill:var(--muted-foreground)}
+.ax{stroke:var(--border);stroke-width:1}
+.tick{font-size:9.5px;fill:var(--muted-foreground)}
+.lane{font-size:11px;fill:var(--muted-foreground);font-family:var(--font-mono)}
+.b{fill:var(--chart-1);opacity:.85}
+.v{fill:var(--chart-2);opacity:.85}
+.r{fill:var(--chart-3);opacity:.85}
+.idle{fill:none;stroke:var(--muted-foreground);stroke-dasharray:3 3;opacity:.7}
+.bar text{font-size:10px;fill:#fff;font-weight:600}
+.barrier{stroke:var(--chart-5);stroke-width:1.5;stroke-dasharray:5 3}
+.bl{font-size:9.5px;fill:var(--chart-5);font-style:italic}
+.dep{stroke:var(--muted-foreground);stroke-width:1.2;fill:none}
+.ah{fill:var(--muted-foreground)}
+.end{stroke:var(--foreground);stroke-width:1.5}
+.endl{font-size:10.5px;font-weight:700;fill:var(--foreground)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--muted-foreground);margin:6px 0 0}
+.legend i{display:inline-block;width:12px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;margin-top:12px}
+.n{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;font-size:12px;line-height:1.5}
+.n b{display:block;margin-bottom:3px}
+.n code{font-family:var(--font-mono);font-size:11px}
+</style></head><body>
+<div class="wrap">
+<svg viewBox="0 -4 960 604" role="img" aria-label="The same five work items run as waves (37 minutes) and as a dependency graph (31 minutes)">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<text class="h" x="10" y="14">Waves (plain Claude Code)</text><text class="sub" x="10" y="30">Each wave waits for its slowest worker. Verifiers start only when the whole wave has landed, and api waits for the next wave.</text>
+<text class="lane" x="10" y="62">db</text><text class="lane" x="10" y="92">ui</text><text class="lane" x="10" y="122">docs</text><text class="lane" x="10" y="152">api</text><text class="lane" x="10" y="182">e2e</text>
+<g class="bar"><rect class="b" x="110" y="50" width="80" height="18" rx="3"/><text x="114" y="63">build</text></g>
+<rect class="idle" x="190" y="50" width="120" height="18" rx="3"/>
+<g class="bar"><rect class="b" x="110" y="80" width="200" height="18" rx="3"/><text x="114" y="93">build 10m</text></g>
+<g class="bar"><rect class="b" x="110" y="110" width="60" height="18" rx="3"/><text x="114" y="123">build</text></g>
+<rect class="idle" x="170" y="110" width="140" height="18" rx="3"/>
+<line class="barrier" x1="310" y1="40" x2="310" y2="195"/><text class="bl" x="313" y="46">barrier 1</text>
+<g class="bar"><rect class="v" x="310" y="50" width="60" height="18" rx="3"/><text x="314" y="63">verify</text></g>
+<g class="bar"><rect class="v" x="310" y="80" width="60" height="18" rx="3"/><text x="314" y="93">verify</text></g>
+<g class="bar"><rect class="v" x="310" y="110" width="60" height="18" rx="3"/><text x="314" y="123">verify</text></g>
+<line class="barrier" x1="370" y1="40" x2="370" y2="195"/><text class="bl" x="373" y="46">barrier 2</text>
+<g class="bar"><rect class="b" x="370" y="140" width="160" height="18" rx="3"/><text x="374" y="153">build 8m</text></g>
+<line class="barrier" x1="530" y1="40" x2="530" y2="195"/><text class="bl" x="533" y="46">barrier 3</text>
+<g class="bar"><rect class="v" x="530" y="140" width="60" height="18" rx="3"/><text x="534" y="153">verify</text></g>
+<line class="barrier" x1="590" y1="40" x2="590" y2="195"/><text class="bl" x="593" y="46">barrier 4</text>
+<g class="bar"><rect class="b" x="590" y="170" width="120" height="18" rx="3"/><text x="594" y="183">build 6m</text></g>
+<line class="barrier" x1="710" y1="40" x2="710" y2="195"/><text class="bl" x="713" y="46">barrier 5</text>
+<g class="bar"><rect class="v" x="710" y="170" width="60" height="18" rx="3"/><text x="714" y="183">verify</text></g>
+<g class="bar"><rect class="r" x="770" y="50" width="80" height="138" rx="3"/><text x="784" y="123">review</text></g>
+<line class="end" x1="850" y1="40" x2="850" y2="200"/><text class="endl" x="856" y="123">37 min</text>
+<line class="ax" x1="110" y1="204" x2="910" y2="204"/><text class="tick" x="110" y="218" text-anchor="start">0</text><text class="tick" x="210" y="218" text-anchor="middle">5</text><text class="tick" x="310" y="218" text-anchor="middle">10</text><text class="tick" x="410" y="218" text-anchor="middle">15</text><text class="tick" x="510" y="218" text-anchor="middle">20</text><text class="tick" x="610" y="218" text-anchor="middle">25</text><text class="tick" x="710" y="218" text-anchor="middle">30</text><text class="tick" x="810" y="218" text-anchor="middle">35</text><text class="tick" x="910" y="218" text-anchor="end">40 min</text>
+<text class="h" x="10" y="292">Dependency graph (T3)</text><text class="sub" x="10" y="308">Each item starts the moment its inputs are verified. Each verifier starts the moment its builder finishes. No barriers, no idle workers.</text>
+<text class="lane" x="10" y="332">db</text><text class="lane" x="10" y="362">ui</text><text class="lane" x="10" y="392">docs</text><text class="lane" x="10" y="422">api</text><text class="lane" x="10" y="452">e2e</text>
+<g class="bar"><rect class="b" x="110" y="320" width="80" height="18" rx="3"/><text x="114" y="333">build</text></g>
+<g class="bar"><rect class="v" x="190" y="320" width="60" height="18" rx="3"/><text x="194" y="333">verify</text></g>
+<g class="bar"><rect class="b" x="110" y="350" width="200" height="18" rx="3"/><text x="114" y="363">build 10m</text></g>
+<g class="bar"><rect class="v" x="310" y="350" width="60" height="18" rx="3"/><text x="314" y="363">verify</text></g>
+<g class="bar"><rect class="b" x="110" y="380" width="60" height="18" rx="3"/><text x="114" y="393">build</text></g>
+<g class="bar"><rect class="v" x="170" y="380" width="60" height="18" rx="3"/><text x="174" y="393">verify</text></g>
+<g class="bar"><rect class="b" x="250" y="410" width="160" height="18" rx="3"/><text x="254" y="423">build 8m</text></g>
+<g class="bar"><rect class="v" x="410" y="410" width="60" height="18" rx="3"/><text x="414" y="423">verify</text></g>
+<g class="bar"><rect class="b" x="470" y="440" width="120" height="18" rx="3"/><text x="474" y="453">build 6m</text></g>
+<g class="bar"><rect class="v" x="590" y="440" width="60" height="18" rx="3"/><text x="594" y="453">verify</text></g>
+<path class="dep" marker-end="url(#a)" d="M250,338 L250,409"/>
+<path class="dep" marker-end="url(#a)" d="M470,428 L470,439"/>
+<path class="dep" marker-end="url(#a)" style="stroke-dasharray:3 3" d="M370,368 C370,440 410,449 468,449"/>
+<text class="tick" x="490" y="440">api needs db · e2e needs api + ui</text>
+<g class="bar"><rect class="r" x="650" y="320" width="80" height="138" rx="3"/><text x="664" y="393">review</text></g>
+<line class="end" x1="730" y1="310" x2="730" y2="470"/><text class="endl" x="736" y="393">31 min</text>
+<line class="ax" x1="110" y1="474" x2="910" y2="474"/><text class="tick" x="110" y="488" text-anchor="start">0</text><text class="tick" x="210" y="488" text-anchor="middle">5</text><text class="tick" x="310" y="488" text-anchor="middle">10</text><text class="tick" x="410" y="488" text-anchor="middle">15</text><text class="tick" x="510" y="488" text-anchor="middle">20</text><text class="tick" x="610" y="488" text-anchor="middle">25</text><text class="tick" x="710" y="488" text-anchor="middle">30</text><text class="tick" x="810" y="488" text-anchor="middle">35</text><text class="tick" x="910" y="488" text-anchor="end">40 min</text>
+<text class="h" x="10" y="524">Same work, 6 minutes sooner</text><text class="sub" x="10" y="542">The win comes from chains: db → api → e2e starts each step the moment the last one is verified, instead of waiting for the slowest worker in a wave.</text><text class="sub" x="10" y="558">It grows with the number of chained items and with how uneven worker times are. With no dependencies at all, waves and the graph finish together.</text>
+</svg>
+<div class="legend"><span><i style="background:var(--chart-1)"></i>builder</span><span><i style="background:var(--chart-2)"></i>verifier</span><span><i style="background:var(--chart-3)"></i>team of reviewers</span><span><i style="border:1px dashed var(--muted-foreground)"></i>idle, waiting on the barrier</span><span><i style="background:var(--chart-5)"></i>barrier</span></div>
+<div class="notes">
+  <div class="n"><b>What changes in contract.md</b><code>api: needs db.schema</code><br><code>e2e: needs api, ui</code><br>Every work item lists its inputs. Items with none start at once.</div>
+  <div class="n"><b>What changes for the orchestrator</b>Spawn workers in the background, not as a wave. On each finish notice: start its verifier, then start every item whose inputs are now all verified.</div>
+  <div class="n"><b>Where it runs</b>T3 runs use the graph: a T3 orchestrator is told when each background worker finishes (tested). Plain Claude Code runs use rolling waves, because a subagent's worker notices go to the main session instead.</div>
+</div>
+</div>
+</body></html>

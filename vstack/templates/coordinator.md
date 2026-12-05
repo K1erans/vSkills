@@ -6,7 +6,7 @@ The run's ledger between the orchestrator and the main session. The user doesn't
 
 ## Question
 
-Questions for the user. The orchestrator stops at the next wave boundary, main asks them, and the answers resume the run.
+Questions for the user. The orchestrator stops once its running workers finish, main asks them, and the answers resume the run.
 
 - [ ] Q1 · <question>. Recommend: <answer>, because <reason>. Blocks: <what waits on it, or "nothing yet">. From: <worker id | orchestrator>
   >

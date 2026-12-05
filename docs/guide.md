@@ -50,18 +50,22 @@ It then:
 
 1. **Frames:** writes `contract.md` with the shared types and interfaces, the work items and the pattern for each, one owner per writable file, the checks, and the worker roster.
 2. **Briefs:** writes one self-contained brief per worker, naming the skills that apply, such as tdd or typescript-best-practices.
-3. **Builds:** dispatches workers in waves, the first as wide as the dependencies allow. Every worker first reads pstack's `worker.md`. Before any wave that uses worktrees, the orchestrator commits a checkpoint, because a worktree starts from the last commit. At delivery the checkpoints become whatever the spec asked for: uncommitted changes or clean commits.
+3. **Builds:** dispatches workers along the contract's dependency graph. Every worker first reads pstack's `worker.md`.
+   - **In T3:** workers run in the background. Each item starts the moment its inputs are verified, and each verifier starts the moment its builder finishes. There are no waves.
+   - **In plain Claude Code:** a subagent orchestrator isn't told when its background workers finish (tested), so it runs rolling waves instead. Each wave is everything that can start now: the verifiers for builders that just landed, plus every builder whose inputs are now verified.
+
+   [`waves-vs-graph.html`](waves-vs-graph.html) shows the difference on the same five items: 37 minutes as waves, 31 as a graph. Before any wave that uses worktrees, the orchestrator commits a checkpoint, because a worktree starts from the last commit. At delivery the checkpoints become whatever the spec asked for: uncommitted changes or clean commits.
 
 ### 5. Questions come up as they arise
 
-After each wave lands, the orchestrator checks for questions that are yours:
+Each time a worker finishes, the orchestrator checks for questions that are yours:
 
 - items you reserved in the spec
 - product, UX or scope calls the spec doesn't settle
 - irreversible actions the spec didn't grant, such as deploying, merging or deleting data
 - contradictions in the spec
 
-If there are any, it starts nothing new, parks, and returns `NEEDS_INPUT`. Main tells you where the run stands, lists the decisions made for you since the last stop, and asks the questions, each with a recommendation. Your answers resume the same orchestrator, with its context intact. This can happen several times in a run.
+If there are any, it starts nothing new, lets the running workers finish, then parks and returns `NEEDS_INPUT`. Main tells you where the run stands, lists the decisions made for you since the last stop, and asks the questions, each with a recommendation. Your answers resume the same orchestrator, with its context intact. This can happen several times in a run.
 
 Technical choices the spec leaves open are the orchestrator's: code structure, naming, test layout, libraries already in use. It tells you about the ones you'd want to know as decisions at the next stop.
 
