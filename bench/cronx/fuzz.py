@@ -1,5 +1,5 @@
 """Differential fuzz: random valid expressions and start times vs the brute-force oracle.
-Usage: REPO=<path> python3 fuzz.py [cases]   prints mismatch counts; deterministic seed."""
+Usage: REPO=<path> [FUZZ_GAPS=1] python3 fuzz.py [cases]   (FUZZ_GAPS keeps start times inside a spring-forward gap, read as their real instant)   prints mismatch counts; deterministic seed."""
 import os
 import random
 import sys
@@ -57,7 +57,7 @@ def main():
         start = r.choice(STARTS) + timedelta(minutes=r.randint(0, 6 * 60), seconds=r.choice([0, 0, 30]))
         fold = r.choice([0, 1])
         after = start.replace(tzinfo=tz, fold=fold) if isinstance(tz, ZoneInfo) else start.replace(tzinfo=tz)
-        if after.astimezone(UTC).astimezone(tz).replace(tzinfo=None, fold=0) != after.replace(tzinfo=None, fold=0):
+        if not os.environ.get("FUZZ_GAPS") and after.astimezone(UTC).astimezone(tz).replace(tzinfo=None, fold=0) != after.replace(tzinfo=None, fold=0):
             continue  # a wall time inside a spring-forward gap: the spec doesn't define it
         want = oracle.next_run(e, after, limit_days=45)
         if want is None:

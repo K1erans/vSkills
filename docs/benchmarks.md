@@ -187,9 +187,30 @@ On the jrepglob run above, the single breaker took about 8.5 of 15.7 minutes bec
 - **Flaky test:** `TestRelayCarriesLaterRunsOverOneConnection` in `cmd/jrep` failed once during scoring and passed 3 of 3 re-runs. The 0.9.1 arm reported the same flake. It sits outside `walk/`.
 - **Result:** kept. Split breakers make the review step shorter and go deeper, for one more agent.
 
+## 2026-12-05 · cronx (Python, time zones) · solo Opus vs 0.11.4
+
+This tests whether three tiers beat one agent on the same model. A solo Opus 5.5 agent at high effort got the spec and a plain brief: work test-first and check the edge cases. The 0.11.4 orchestrator ran at the same time on the same model. The task is a cron library that gains full syntax, wall-clock evaluation in any time zone with daylight-saving rules, an 8-year search limit and a speed bound. Expected answers come from a brute-force oracle that steps real minutes in UTC. A solo Sonnet reference scored 22/22, 19/19 and 1500/1500 on the default fuzz. The tests, battery and fuzz were committed (0d3372e, 6b40408) before scoring.
+
+| | solo Opus | 0.11.4 |
+|---|---|---|
+| Wall clock | about 5m05s | about 12m00s |
+| Workers | none | 3 builders (search on Opus medium), parser breaker, search breaker, reader, 1 fix worker |
+| Hidden acceptance tests | 22/22 | 22/22 |
+| Edge battery | 19/19 | 19/19 |
+| Fuzz, 1,500 cases | 1500/1500 | 1500/1500 |
+| Fuzz with start times inside a skipped hour | 1498/1500 | 1500/1500 |
+| A run on 9999-12-31, the last date `datetime` can hold | reported "no run" | found |
+| `upcoming` for 10,000 runs | 0.06 s | 0.007 s |
+| Lines added | 658 | 968 |
+
+- **Gap start times:** a start time inside a spring-forward gap, such as 02:30 with `fold=1` in New York on 2027-03-14, is a real instant (01:30 EST). The spec says "strictly after" compares real instants. The solo agent and the Sonnet reference both skipped the next run after such a start. 0.11.4 handled it: its own fix round introduced the bug, and the orchestrator's check caught and fixed it with a test.
+- **The search breaker found the other two:** `upcoming` slowing down at large counts (9 s for 10,000 runs before the fix), and the year-9999 case.
+- **Result:** the same scores on every scored test. 0.11.4 was right on the exotic edges where the solo agent was wrong. It took about 2.4 times as long.
+
 ## What the benchmarks say so far
 
 - 0.11.1 never scored below the old protocol: equal or better on every hidden test and battery item, in 10 runs across 5 tasks in 3 languages (Node, Python and Go, one of them on a real codebase). The old protocol had 7 runs.
 - It used a third to a half of the workers. Its wall clock was faster in every head-to-head pair: about 2.4 times on splitter, about 1.1 times on tasklog, and between 1.2 and 4.6 times on jobq, about 1.9 times on invstore and about 1.5 times on jrepglob. The old protocol's cost grows with risk, because it adds verifiers, adversaries and mutation passes. 0.11.1's cost stays nearly flat.
+- **Three tiers versus one agent:** on a fully specified task, a solo agent on the same model matches every scored test and finishes 2 to 3 times sooner. The breakers' extra depth shows up only on edges the spec implies but doesn't test: cronx's gap start times and year-9999 run, and jrepglob's quadratic case. Use three tiers when being wrong on an unspecified edge costs more than the extra 7 minutes. A one-file change with clear tests is faster solo.
 - The main quality lever is the breaker and the reader. A single combined reviewer (0.11.0) or no review (solo) misses edge cases that a hostile-input pass catches.
 - A 0.11.x run took about 7 to 12 minutes on every synthetic task, including jobq, and about 16 minutes on the real Go codebase. Roughly 2 minutes go to startup (reads and contract), about 3 to building, and about 3 to review. A solo agent finishes a well-specified small task in under a minute but misses edge cases when the spec leaves them open.
