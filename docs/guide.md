@@ -18,14 +18,14 @@ In T3 Code, the orchestrator is a `delegate_task` child thread. In plain Claude 
 
 ### 1. Grill with docs (main)
 
-Type `/vstack:main` and describe the task. Main restates the goal and the smallest change that meets it (pstack's in-your-own-words). Then it grills you, using Matt Pocock's grilling and domain-modeling skills together:
+Type `/vstack:main` and describe the task. Main goes straight to grilling you, using Matt Pocock's grilling and domain-modeling skills together:
 
 - **Rounds of questions.** Main maps the decisions as a tree. Each round, it asks every question it can ask now, numbered, each with a recommended answer. Answering "yes" accepts the recommendation.
 - **Facts are main's job.** When a question needs a fact from the code, main sends an explorer subagent instead of asking you. Only the questions that depend on that fact wait for it.
 - **Docs as you go.** Main checks your terms against `GLOSSARY.md` and updates it the moment a term settles. It offers an ADR only for a decision that is hard to reverse, surprising without context, and the result of a real trade-off. The glossary and ADRs are the only repo files main writes.
 - **Forks main leaves alone.** A fork that running something can settle goes to the orchestrator, not to you.
 
-Grilling ends when no question is left open and you agree you share an understanding. If you want the ask deepened, main can run pstack's sharpen. If you can't name what you want, it can run reframe.
+Grilling ends when no question is left open and you agree you share an understanding. Main runs these pstack skills only when you ask: in-your-own-words to restate your goal, sharpen to deepen the ask, and reframe when you can't name what you want.
 
 ### 2. Spec (main)
 

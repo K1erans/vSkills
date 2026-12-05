@@ -40,7 +40,7 @@ A skill listed under a tier is run by that tier. A skill that spawns its own sub
 
 | When | Read and follow |
 |---|---|
-| A task arrives, before grilling | `in-your-own-words` |
+| The user asks you to restate their goal (never unasked) | `in-your-own-words` |
 | Settling the design with the user (grill-with-docs) | `MATT/skills/grilling` and `MATT/skills/domain-modeling`, together |
 | Writing the spec for the orchestrator | `MATT/skills/to-spec`, as the Markdown file `RUN/spec.md` |
 | The user wants the ask deepened | `sharpen` |

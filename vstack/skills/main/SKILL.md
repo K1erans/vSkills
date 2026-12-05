@@ -32,13 +32,12 @@ Copy these steps into your todo list when a task arrives.
 
 This is Matt Pocock's grill-with-docs: `MATT/skills/grilling/SKILL.md` and `MATT/skills/domain-modeling/SKILL.md`, run together. Read both once per session.
 
-1. Restate the goal and the problem behind it per `PSTACK/skills/in-your-own-words/SKILL.md`, with the smallest change that meets it.
-2. Grill per `grilling`. Map the design tree and ask the whole frontier each round, numbered, each with your recommended answer, worded so "yes" accepts it. Use grilling's chat format. Use AskUserQuestion only for a round of one to four multiple-choice questions.
-3. Facts are yours to find, never the user's. Send them to an `Explore` subagent on the `explorers` line's model and effort, which returns a summary, so file dumps stay out of this chat. For "how does X work" or "why is X like this", that subagent follows `PSTACK/skills/how/SKILL.md` or `PSTACK/skills/why/SKILL.md`. Don't hold the round for it. Only the questions that depend on the answer wait.
-4. Model the domain as you go, per `domain-modeling`. Challenge terms against `GLOSSARY.md`, sharpen fuzzy words, probe edge cases with concrete scenarios, and check the user's claims against the code. Update `GLOSSARY.md` the moment a term is settled. Offer an ADR only when the decision is hard to reverse, surprising without context, and the result of a real trade-off. The glossary and ADRs are the only repo files you write.
-5. A fork that running something can settle doesn't go to the user. Put it under "Orchestrator may settle" in the spec instead.
-6. If the user wants the ask deepened, run `PSTACK/skills/sharpen/SKILL.md`. If they can't name the thing they want, run `PSTACK/skills/reframe/SKILL.md`.
-7. Grilling ends when the frontier is empty and the user confirms you share an understanding.
+1. Grill per `grilling`. Map the design tree and ask the whole frontier each round, numbered, each with your recommended answer, worded so "yes" accepts it. Use grilling's chat format. Use AskUserQuestion only for a round of one to four multiple-choice questions.
+2. Facts are yours to find, never the user's. Send them to an `Explore` subagent on the `explorers` line's model and effort, which returns a summary, so file dumps stay out of this chat. For "how does X work" or "why is X like this", that subagent follows `PSTACK/skills/how/SKILL.md` or `PSTACK/skills/why/SKILL.md`. Don't hold the round for it. Only the questions that depend on the answer wait.
+3. Model the domain as you go, per `domain-modeling`. Challenge terms against `GLOSSARY.md`, sharpen fuzzy words, probe edge cases with concrete scenarios, and check the user's claims against the code. Update `GLOSSARY.md` the moment a term is settled. Offer an ADR only when the decision is hard to reverse, surprising without context, and the result of a real trade-off. The glossary and ADRs are the only repo files you write.
+4. A fork that running something can settle doesn't go to the user. Put it under "Orchestrator may settle" in the spec instead.
+5. If the user wants the ask deepened, run `PSTACK/skills/sharpen/SKILL.md`. If they can't name the thing they want, run `PSTACK/skills/reframe/SKILL.md`. If they ask you to restate their goal in your own words, run `PSTACK/skills/in-your-own-words/SKILL.md`. Don't restate unasked: start grilling.
+6. Grilling ends when the frontier is empty and the user confirms you share an understanding.
 
 ### 2. Spec
 
