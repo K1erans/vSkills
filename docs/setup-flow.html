@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vstack setup flow</title>
+<style>
+  :root {
+    --sf-fg: var(--foreground, #1c1c1e);
+    --sf-muted: var(--muted-foreground, #6b6b72);
+    --sf-card: var(--card, #ffffff);
+    --sf-border: var(--border, #d4d4d8);
+    --sf-models: var(--chart-1, #2f6fde);
+    --sf-repo: var(--chart-3, #1a9c6c);
+    --sf-write: var(--chart-4, #c7811a);
+    --sf-font: var(--font-sans, system-ui, -apple-system, "Segoe UI", sans-serif);
+    --sf-mono: var(--font-mono, ui-monospace, "SFMono-Regular", Menlo, monospace);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --sf-fg: var(--foreground, #ececf0);
+      --sf-muted: var(--muted-foreground, #a0a0aa);
+      --sf-card: var(--card, #1f1f23);
+      --sf-border: var(--border, #3a3a42);
+    }
+  }
+  body { margin: 0; font-family: var(--sf-font); color: var(--sf-fg); }
+  svg { display: block; width: 100%; height: auto; max-width: 760px; margin: 0 auto; }
+  .box { fill: var(--sf-card); stroke: var(--sf-border); stroke-width: 1.2; }
+  .models { stroke: var(--sf-models); stroke-width: 1.6; }
+  .repo { stroke: var(--sf-repo); stroke-width: 1.6; }
+  .write { stroke: var(--sf-write); stroke-width: 2; }
+  .note { fill: none; stroke: var(--sf-border); stroke-dasharray: 5 4; }
+  .t { font-size: 13px; font-weight: 600; fill: var(--sf-fg); text-anchor: middle; }
+  .s { font-size: 11px; fill: var(--sf-muted); text-anchor: middle; }
+  .m { font-family: var(--sf-mono); font-size: 11px; fill: var(--sf-fg); text-anchor: middle; }
+  .lbl { font-size: 11px; fill: var(--sf-muted); }
+  .hdr { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-anchor: middle; text-transform: uppercase; }
+  .ln { fill: none; stroke: var(--sf-muted); stroke-width: 1.3; }
+  .dash { stroke-dasharray: 4 4; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 760 900" role="img" aria-label="Flowchart of /vstack:setup: models and repo readiness run side by side, then the vstack section is written and a report offers a commit.">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="var(--sf-muted)"/>
+    </marker>
+  </defs>
+
+  <!-- start -->
+  <rect x="290" y="10" width="180" height="40" rx="20" class="box" style="stroke-width:2"/>
+  <text x="380" y="35" class="m" style="font-size:13px;font-weight:600">/vstack:setup</text>
+  <path d="M380 50 V70 M175 70 H555" class="ln"/>
+  <path d="M175 70 V84" class="ln"/>
+  <path d="M555 70 V84" class="ln"/>
+
+  <!-- lane headers -->
+  <text x="175" y="98" class="hdr" style="fill:var(--sf-models)">1 · Models</text>
+  <text x="555" y="98" class="hdr" style="fill:var(--sf-repo)">2 · Repo ready</text>
+
+  <!-- LEFT: models -->
+  <rect x="20" y="110" width="310" height="50" rx="8" class="box models"/>
+  <text x="175" y="131" class="t">Read both rule files</text>
+  <text x="175" y="148" class="s">keep your own comment lines</text>
+  <path d="M175 160 V176" class="ln" marker-end="url(#a)"/>
+
+  <rect x="20" y="178" width="310" height="66" rx="8" class="box models"/>
+  <text x="175" y="200" class="t">One AskUserQuestion</text>
+  <text x="175" y="217" class="s">budget · orchestrator · workers</text>
+  <text x="175" y="233" class="s">“Keep current” offered first</text>
+  <path d="M175 244 V266" class="ln" marker-end="url(#a)"/>
+
+  <polygon points="175,268 245,300 175,332 105,300" class="box models"/>
+  <text x="175" y="304" class="t">All kept?</text>
+  <path d="M105 300 H12 V470 H175" class="ln"/>
+  <text x="18" y="322" class="lbl">yes:</text>
+  <text x="18" y="336" class="lbl">write</text>
+  <text x="18" y="350" class="lbl">nothing</text>
+  <path d="M175 332 V358" class="ln" marker-end="url(#a)"/>
+  <text x="182" y="350" class="lbl">no</text>
+
+  <rect x="20" y="360" width="310" height="66" rx="8" class="box write"/>
+  <text x="175" y="382" class="t">Write both rule files</text>
+  <text x="175" y="399" class="m">~/.claude/rules/vstack-models.md</text>
+  <text x="175" y="415" class="m">~/.claude/rules/pstack-models.md</text>
+  <path d="M175 426 V638" class="ln" marker-end="url(#a)"/>
+
+  <!-- parallel link -->
+  <path d="M330 211 H400" class="ln dash"/>
+  <text x="365" y="204" class="lbl" text-anchor="middle">same time</text>
+
+  <!-- RIGHT: repo -->
+  <polygon points="555,106 635,130 555,154 475,130" class="box repo"/>
+  <text x="555" y="134" class="t">Git repo?</text>
+  <path d="M635 130 H748 V638" class="ln" marker-end="url(#a)"/>
+  <text x="650" y="122" class="lbl">no: skip</text>
+  <path d="M555 154 V174" class="ln" marker-end="url(#a)"/>
+  <text x="562" y="168" class="lbl">yes</text>
+
+  <rect x="400" y="176" width="310" height="66" rx="8" class="box repo"/>
+  <text x="555" y="198" class="t">Explore subagent · detect</text>
+  <text x="555" y="215" class="s">stack · commands · standards</text>
+  <text x="555" y="231" class="s">leave-alone paths · glossary · ADRs</text>
+  <path d="M555 242 V264" class="ln" marker-end="url(#a)"/>
+
+  <polygon points="555,266 635,296 555,326 475,296" class="box repo"/>
+  <text x="555" y="300" class="t">Deps missing?</text>
+  <path d="M635 296 H728 V445 H712" class="ln" marker-end="url(#a)"/>
+  <text x="650" y="288" class="lbl">no</text>
+  <path d="M555 326 V344" class="ln" marker-end="url(#a)"/>
+  <text x="562" y="340" class="lbl">yes</text>
+
+  <rect x="400" y="346" width="310" height="50" rx="8" class="box repo"/>
+  <text x="555" y="367" class="t">Install from the lockfile</text>
+  <text x="555" y="384" class="s">never adds or upgrades a package</text>
+  <path d="M555 396 V418" class="ln" marker-end="url(#a)"/>
+
+  <rect x="400" y="420" width="310" height="50" rx="8" class="box repo"/>
+  <text x="555" y="441" class="t">Report branch + uncommitted changes</text>
+  <text x="555" y="458" class="s">touches nothing</text>
+  <path d="M555 470 V508" class="ln" marker-end="url(#a)"/>
+
+  <text x="555" y="500" class="hdr" style="fill:var(--sf-write)">3 · vstack section</text>
+  <rect x="400" y="510" width="310" height="86" rx="8" class="box write"/>
+  <text x="555" y="532" class="t">Write between the markers</text>
+  <text x="555" y="549" class="m">CLAUDE.md · vstack:begin … vstack:end</text>
+  <text x="555" y="566" class="s">Commands · Standards · Leave alone · Docs</text>
+  <text x="555" y="583" class="s">AGENTS.md only: CLAUDE.md imports it</text>
+  <path d="M555 596 V638" class="ln" marker-end="url(#a)"/>
+
+  <!-- join -->
+  <path d="M175 640 H748" class="ln" style="stroke-width:2"/>
+  <path d="M380 640 V662" class="ln" marker-end="url(#a)"/>
+
+  <rect x="230" y="664" width="300" height="54" rx="8" class="box"/>
+  <text x="380" y="686" class="t">Report · at most 10 lines</text>
+  <text x="380" y="704" class="s">model changes · deps · tree · CLAUDE.md diff</text>
+  <path d="M380 718 V740" class="ln" marker-end="url(#a)"/>
+
+  <rect x="230" y="742" width="300" height="54" rx="27" class="box" style="stroke-width:2"/>
+  <text x="380" y="764" class="t">Offer to commit the section</text>
+  <text x="380" y="782" class="s">worktree runs start from the last commit</text>
+
+  <!-- later -->
+  <rect x="90" y="826" width="580" height="60" rx="8" class="note"/>
+  <text x="380" y="848" class="t" style="fill:var(--sf-muted)">Later, the orchestrator, at the start of every run</text>
+  <text x="380" y="868" class="s">It runs each check on the base commit. Failures already there don’t count.</text>
+</svg>
+</body>
+</html>
