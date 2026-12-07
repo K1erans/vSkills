@@ -1,6 +1,6 @@
 # <run-id> · <title>
 
-phase: <frame | build | check | fix | deliver | done> · updated: <time> · orchestrator: <link or agent id>
+phase: <frame | build | check | fix | deliver | done> · updated: <local time> · now: <what is running, one clause> · orchestrator: <link or agent id>
 
 The run's ledger between the orchestrator and the main session. The user doesn't open it: main relays every Question and Answer to them. Main records each answer as a `> ` line under its Question and checks the box. It checks an Answer box once it has told the user.
 
@@ -13,9 +13,9 @@ Questions for the user. The orchestrator stops once its running workers finish, 
 
 ## Answer
 
-For the user to hear: a decision made on their behalf, a best-of-N pick, a finding worth knowing.
+For the user to hear: a decision made on their behalf, a best-of-N pick, a finding worth knowing. Written when the decision is made. `[product]` marks one users will notice; main puts those to the user first.
 
-- [ ] A1 · <what>. Why: <reason or principle>. Evidence: <path or command>
+- [ ] A1 · <[product] if users will notice> <what>. Why: <reason or principle>. Evidence: <path or command>
 
 ## In progress
 
