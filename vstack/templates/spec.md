@@ -40,6 +40,10 @@ run: <run-id> · program: <program id, or none> · repo: <absolute path> · base
 
 <Exact commands, and how to prove the change on the real artifact.>
 
+Known on the base: <checks that already fail, lint debt in files this run will touch, steps that can't run here (no network, no key), from main's preflight. Recipes: RUNS/NOTES.md.>
+
+Depth: <thorough | light> (<why>)
+
 ## Orchestrator may settle
 
 - <fork>: prototype it, or run best of N when an objective check decides. Pick one and record why.

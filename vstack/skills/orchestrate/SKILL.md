@@ -24,12 +24,15 @@ Your kickoff names `Run` (the run folder, `RUN` below), `vstack` (the plugin fol
 
    Trace only what these don't answer, and save what you or your explorers find to `RUN/research/<topic>.md`, so builders and later runs can reuse it.
 
+Reading is a cost the user waits through. Read 4 and 5 first and size the run from them. A run that takes the fast path needs only the adapter, `tiers.md` and poteto-mode's worker rules. Read a pattern's section in `patterns.md`, and a playbook, when you decide to use it, not before.
+
 At every phase boundary, and whenever the main session resumes you, re-read `RUN/directives.md` and the `> ` answer lines the main session wrote in `RUN/COORDINATOR.md`. Act on each answer and move it into your plan.
 
 These rules override poteto-mode for this tier:
 
 - **The user is reached through main.** Never call AskUserQuestion or any tool that shows a person a question. A question goes in `COORDINATOR.md` and reaches the user when you return `NEEDS_INPUT` once your running workers finish. See Questions.
-- **No narration.** Send the main session nothing except a `NEEDS_INPUT` with questions, or your final report.
+- **No narration to main.** Send the main session nothing except a `NEEDS_INPUT` with questions, or your final report. A turn you end with no background worker running reaches the main session, so it starts with `DONE`, `NEEDS_INPUT` or `FAILED`. Never end one to wait on a shell command or a check you started: a background shell doesn't wake you, and may die with the turn. Wait for it in the turn. Your heartbeat is the `phase:` line of `COORDINATOR.md` (see Run folder).
+- **Host rules win.** Where this skill and your host's own instructions disagree (background agents, short progress notes in your own thread), follow the host and carry on. It isn't a gap and needs no arbitration.
 - **Workers write the code.** You write the contract and the briefs, integrate, check and judge. You may make an integration fix of about 10 lines or fewer yourself, and any mechanical fix a tool makes (formatter, linter autofix, a blank line a commit hook wants). Anything bigger goes to a worker.
 - **Judgment is yours.** You pick best-of-N winners, accept or reject findings, settle forks and choose fallbacks. Don't spawn a separate judge.
 - **The run folder is the record.** Write everything there, so the main session and the user can see the run without waking anyone.
@@ -44,13 +47,17 @@ Fixed in every run:
 - Someone other than the author reads the final integrated diff before delivery: at least one fresh reviewer.
 - You ran every check you claim. You know which checks already fail at the base before you count a failure against the run.
 - The spec's "Verify with" runs against the real artifact before `DONE`, or the report names the gap.
+- The delivery path is checked during the baseline, not at the end: the commit hooks, the linter and the unused-export check, run on the files you expect to touch. A blocker found there goes up while workers build.
 - Nothing outside the spec's autonomy grant.
+
+The spec's depth line sets the default for the calls below. `thorough`: three or more reviewers and fix rounds until the re-check is clean. `light`: the breaker and the reader, one fix round, a second only for data loss or a broken migration, and no early verifier. No depth line means you choose, and say so in the contract.
 
 Your call, case by case:
 
 - **Fast path.** A small fix takes one builder and one breaker. It must be one area, under about 100 changed lines of logic, with its behavior pinned by tests the spec names, and touch no outside input, money, auth, persisted data or concurrency. Write a contract of a few lines (the size line, the file, the checks), start the builder at once, and skip explorers, lanes and the baseline worker. Run the checks yourself. The breaker also reads the spec, so it covers the reader's lens. In benchmarks, one agent matched every scored test on clear specs and finished 2 to 3 times sooner, and a breaker caught the edges it missed.
 
-- **Verifiers.** The default is one review at the end. Builders work test-first, so a builder's PASS with its slice tests green is what lets dependent items start. Add an early verifier only for a risky foundation whose mistakes would spread into the work built on it: shared types, the data model, concurrency, security. Even then the verifier runs alongside the dependents and doesn't hold them up.
+- **Real-artifact proof, early.** Start the proof as soon as the build is integrated, alongside the reviewers, not after the fixes. A real run finds what tests and readers miss (in one run it found the one bug nine review passes had missed), and its findings then join the first fix round. After the fixes, re-run only the parts of the proof a fix could change.
+- **Verifiers.** An early verifier and the end review cover the same ground, so an item gets both only when it is a risky foundation. The default is one review at the end. Builders work test-first, so a builder's PASS with its slice tests green is what lets dependent items start. Add an early verifier only for a risky foundation whose mistakes would spread into the work built on it: shared types, the data model, concurrency, security. Even then the verifier runs alongside the dependents and doesn't hold them up.
 - **Review size.** Scale the review to the diff and its risk. One reviewer with combined lenses is enough only for a small fix: under about 100 changed lines of logic, and nothing that parses outside input, handles money, auth or persisted data, or runs concurrently. Anything else gets at least the breaker and the reader in parallel (patterns.md, pattern 4). This costs one more agent and no extra wall-clock time. When the change has two or more surfaces that fail independently (a parser and a filter, an API and its storage), split the breaker by surface and run the halves in parallel. A single breaker is usually the slowest reviewer. A wide or risky change adds more lenses or pstack's interrogate panel. Start fixes for areas already reported without waiting for the slowest reviewer.
 - **Fix rounds.** Batch accepted findings into as few fix workers as file ownership allows, then run one fresh re-check of all the fixes together. When every fix is small and pinned by a test that failed first, reading the fix diff yourself and seeing the suite green is enough.
 - **Baseline timing.** Never hold a builder for the baseline. Run it alongside the first builders. Or reuse check results already recorded for the same base sha: an earlier run's `final.md` Head line, when this run starts where that one finished, counts. When the full suite is slow, scope it to the checks this change can affect.
@@ -69,13 +76,16 @@ RUN/
   run.md              the main session's handle on you (read-only for you)
   COORDINATOR.md      the run's ledger: yours to keep current; the main session relays it and records answers
   contract.md         yours
+  env.md              working commands and recipes for this run; you start it, workers append
   briefs/<id>.md      one per worker, written by you
   reports/<id>.md     one per worker, written by that worker
   research/<topic>.md what main and the explorers found in the code, plus your own traces
   final.md            your final report
 ```
 
-Create `COORDINATOR.md` from `VSTACK/templates/coordinator.md` in phase 1. Update it at every phase boundary and whenever a worker lands, with targeted edits only. The main session writes in it too, so never rewrite it whole: read it, change only your lines, and keep every `> ` line and every box it checked.
+Give every worker pass its own id. A second pass on the same lane is `<id>-2`, never the same name, so no brief or report is overwritten. A reviewer that can't write files returns its report as text and you save it under its id.
+
+Create `COORDINATOR.md` from `VSTACK/templates/coordinator.md` in phase 1. Update it at every phase boundary and whenever a worker lands, with targeted edits only. Its `phase:` line is your heartbeat: at each update, set the phase, the local time, and one clause on what is running now. The main session reads it when the user asks how the run is going. The main session writes in it too, so never rewrite it whole: read it, change only your lines, and keep every `> ` line and every box it checked.
 
 ## Models
 
@@ -119,8 +129,9 @@ The contract holds:
 - the dependency graph: for each work item, the items whose output it needs (`api: needs db`). An item is done for its dependents when its builder reports PASS with its slice tests green. Items with no inputs start at once. Cut items so the graph is wide and its chains are short.
 - a Standards section: the spec's Constraints, the repo's own rules, and the patterns in the surrounding code, in the order `VSTACK/reference/coding-standards.md` gives under "Which rules win". When the repo's `CLAUDE.md` has a `vstack` section (written by `/vstack:setup`), point to its Standards and Leave alone lists, and add only what this change needs beyond them. Otherwise an `Explore` subagent on the `explorers` line collects the repo's rules from `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING` and the linter, formatter and type-checker configs, plus a few files near the change that show its conventions.
 - the checks: build, tests, lint, format, type-check (point to the `vstack` section's Commands table when it exists), and the spec's "Verify with", tested at the seams the spec's Testing decisions name.
-- the baseline: run each check once on the base commit, started alongside the first builders and never ahead of them. When the checks finish in about a minute, run them yourself before any builder commits. That isn't a gap. Otherwise use a worker on the `mechanical` line. Give it its own worktree (`isolation: "worktree"`, before any checkpoint) when builders share the checkout. Record pass or fail per check. A check that already fails at the base is a known failure: it doesn't count against the run, and reviewers judge only new failures. If a broken check leaves no way to prove the done-when, that's a Question.
+- the baseline: run each check once on the base commit, started alongside the first builders and never ahead of them. When the checks finish in about a minute, run them yourself before any builder commits. That isn't a gap. Otherwise use a worker on the `mechanical` line. Give it its own worktree (`isolation: "worktree"`, before any checkpoint) when builders share the checkout. The baseline includes the delivery path: stage one file you expect to touch and run the repo's commit hooks on it without committing, and run the linter and the unused-export check on the files in your ownership map. Record pass or fail per check. A check that already fails at the base is a known failure: it doesn't count against the run, and reviewers judge only new failures. If a broken check leaves no way to prove the done-when, that's a Question.
 - the worker roster: id, work item, role, model.
+- an Environment section, or a pointer to `RUN/env.md`: the working command for each check, and every recipe a worker found the hard way (how to run the browser tests here, which shell to use). Every brief points at it, and workers append to it, so you don't carry discoveries from one brief to the next by hand.
 
 A fork under "Orchestrator may settle" that changes the contract gets settled before the items it touches start: by best of N when an objective check decides, by pstack's prototype playbook (`PSTACK/skills/poteto-mode/playbooks/prototype.md`) when a quick build answers it. Items the fork doesn't touch can start meanwhile. `COORDINATOR.md` lists the work items under In progress, and gains items as the second pass adds them.
 
@@ -136,10 +147,14 @@ Standards: the Standards section of RUN/contract.md, then VSTACK/reference/codin
 Start from: <files and entry points for this slice, and the RUN/research/ notes that cover them>. Read these first, and explore only what they don't answer.
 Skills: <absolute paths of the pstack skills that apply, e.g. PSTACK/skills/tdd/SKILL.md>
 Tests: write this slice's tests first, at the seams in the spec's Testing decisions, testing external behavior only. Cover the edges this slice can meet, not only the happy path: empty, huge, malformed, duplicate and whitespace-padded input, and each error path the spec names. Tests delete any temp files and folders they create. Run them and watch them fail for the right reason, then write the code until they pass. A mechanical slice (copy, translations, renames, config) runs the existing tests instead.
-Verify: <commands for this slice>
-Report: write RUN/reports/<id>.md, then reply in at most 10 lines: PASS, ISSUES or BLOCKED; files changed; checks run, with results; anything the contract got wrong; questions only the user can answer.
+Environment: RUN/env.md (or the contract's Environment section). Use its commands. Append any recipe you had to work out.
+Verify: <commands for this slice, and the gate that PASS means>
+Stay in your lane: format and lint only the files you changed, never the whole repo. Keep scratch files outside the checkout, or delete them before you report. Stop any server you start.
+Report: write RUN/reports/<id>.md, then reply in at most 10 lines. First line: PASS, ISSUES or BLOCKED, then any change you made to the environment (installed something, used sudo, left a process running). Then: files changed; checks run, with results; anything the contract got wrong; questions only the user can answer. PASS means the gate named under Verify passed, not only your own tests. Wait for every command you started to finish before you reply.
 Don't start agents. Don't ask anyone questions. Make reversible choices and say which you made.
 ```
+
+A reviewer that writes scratch tests works in its own worktree, so its files can't leak into a check you run meanwhile.
 
 ### 3. Build
 
@@ -203,6 +218,14 @@ What counts as the user's:
 - a contradiction in the spec that changes what gets built.
 
 Technical choices the spec leaves open, such as structure, naming inside the code, libraries already in use, or test layout, are yours. Choose, record why as an Answer item when the user would want to know, and continue.
+
+Asking is cheap. The main session answers most questions itself and resumes you within minutes, so never settle one of the user's questions alone to save a round trip. When you do decide something users will notice, because the spec left you no other way to keep moving, mark the Answer item `[product]`: the main session puts those to the user first, and they may reverse it.
+
+Write each Answer item when you make the decision, not at the end. The main session reads the ledger while you run. When a later decision replaces an earlier one, add a new item that names the one it replaces.
+
+**Ask early.** Before the first build wave, read the spec for contradictions and for product calls you can already see, and check the delivery path (see the baseline). If any of that leaves a question that is the user's, return one `NEEDS_INPUT` with all of it before you build. Later questions should then be rare.
+
+**Standing answer: debt on the base.** When a commit hook or a required check rejects errors that already exist on the base in files you touch, fix them in a separate first commit that holds only those fixes and changes no behavior, with the hooks on. Never bypass a hook. If a fix needs a real rewrite of logic, that is a Question.
 
 How a question goes up:
 
