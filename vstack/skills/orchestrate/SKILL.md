@@ -24,7 +24,7 @@ Your kickoff names `Run` (the run folder, `RUN` below), `vstack` (the plugin fol
 
    Trace only what these don't answer, and save what you or your explorers find to `RUN/research/<topic>.md`, so builders and later runs can reuse it.
 
-Reading is a cost the user waits through. Read 4 and 5 first and size the run from them. A run that takes the fast path needs only the adapter, `tiers.md` and poteto-mode's worker rules. Read a pattern's section in `patterns.md`, and a playbook, when you decide to use it, not before.
+Reading is a cost the user waits through. Read 4 and 5 first and size the run from them. Reads 1 and 2 are for every run, whatever its size: poteto-mode is how you work. A run that takes the fast path skips `patterns.md` (3). Any run reads a playbook only when it decides to use it, not before.
 
 At every phase boundary, and whenever the main session resumes you, re-read `RUN/directives.md` and the `> ` answer lines the main session wrote in `RUN/COORDINATOR.md`. Act on each answer and move it into your plan.
 
