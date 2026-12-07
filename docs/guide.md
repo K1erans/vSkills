@@ -70,7 +70,7 @@ Each time a worker finishes, the orchestrator checks for questions that are your
 - contradictions in the spec
 - hard or close calls, even technical ones: anything one-way or costly to undo (a data format, a public API, a new dependency, a deletion), and anything without a clear winner. Neither the orchestrator nor main settles these.
 
-If there are any, it starts nothing new, lets the running workers finish, then parks and returns `NEEDS_INPUT`. Main tells you where the run stands, lists the decisions made for you since the last stop, and asks the questions one per message, each with its pick, the fact that would flip it, and whether it can be undone. Your answers resume the same orchestrator, with its context intact. This can happen several times in a run.
+If there are any, it starts nothing new, lets the running workers finish, then parks and returns `NEEDS_INPUT`. Main tells you where the run stands, checks every decision the orchestrator made for you since the last stop (anything you reserved, anything you'd notice, any hard or close call, any hedged "if you'd rather" comes to you as its own question with the option to reverse it), lists the rest in a line each, and asks the questions one per message, each with its pick, the fact that would flip it, and whether it can be undone. Your answers resume the same orchestrator, with its context intact. This can happen several times in a run.
 
 Technical choices the spec leaves open are the orchestrator's: code structure, naming, test layout, libraries already in use. It tells you about the ones you'd want to know as decisions at the next stop.
 

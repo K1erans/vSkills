@@ -14,7 +14,7 @@ Questions for the user. The orchestrator stops once its running workers finish, 
 
 ## Answer
 
-For the user to hear: a decision made on their behalf, a best-of-N pick, a finding worth knowing. Written when the decision is made. `[product]` marks one users will notice; main puts those to the user first.
+For the user to hear: a decision made on their behalf, a best-of-N pick, a finding worth knowing. Written when the decision is made. `[product]` marks one users will notice; main puts those to the user first. Before writing an item, the orchestrator tests it (reserved for the user? users notice? hard or close? hedged wording?); a yes makes it a Question. Main re-runs the test on every item.
 
 - [ ] A1 · <[product] if users will notice> <what>. Why: <reason or principle>. Evidence: <path or command>
 

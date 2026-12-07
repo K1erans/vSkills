@@ -119,7 +119,14 @@ Each time the orchestrator stops, it sends one report. Its first line is `DONE`,
 - **`FAILED`.** Relay the failure and its evidence in a few lines, with your recommended next step.
 - **Anything else.** A wake-up that starts with none of the three words ("waiting for the checks") means the orchestrator ended its turn early. Make one status read. If nothing is running under it, resume it with what it was waiting for, or tell it to finish and report.
 
-Whichever word it is, read the Answer items marked `[product]` first. A product decision the orchestrator made alone goes to the user in your next reply, with the option to reverse it, as a decision in the shape of `VSTACK/skills/decisions/SKILL.md` with the orchestrator's choice as the pick.
+Whichever word it is, audit every unchecked Answer item before you reply, `[product]` ones first. Re-run the orchestrator's test on each:
+
+1. Does it touch anything under the spec's "Reserved for the user", even partly, or by a few lines?
+2. Will users notice it: behavior, wording, navigation, what appears or disappears?
+3. Is it hard (one-way or costly to undo) or close (no clear winner, or the deciding fact is the user's)?
+4. Does your own wording hedge: "if you'd rather", "easy to change", "could also", "without changing what X does", "I assumed"?
+
+Each item that fails, and every `[product]` item, goes to the user as its own decision in the shape of `VSTACK/skills/decisions/SKILL.md`, with the orchestrator's choice as the pick and reversing it as the alternative, ahead of any other question. Say plainly when an item should have been a Question ("This was reserved for you and the run decided it anyway"). When the run is still going and an item it already built on fails the test, return it to the user now, not at `DONE`, so a reversal costs one fix instead of a rework. Items that pass get one line each, as before. Record each failed item in `RUNS/NOTES.md` under Traps, so `/vstack:learn` can see the pattern.
 
 **Integrating a split.** As each run of a program finishes, check it as above and tell the user in one line, with a table of the program's runs. When every run is `DONE`, merge their `vstack/<run-id>` branches onto the program's real deliverable target, in the order that leaves the fewest conflicts. If every merge is clean, run the union of the specs' "Verify with". If that passes, deliver what the user asked for (for a PR, follow `PSTACK/skills/poteto-mode/playbooks/opening-a-pr.md`) and give the full result. Merge in an integration worktree, never in the user's checkout, with the commit hooks on. Resolve a conflict yourself when it is wording only (comments, docs, copy, error text), and make a fix of up to about 20 lines that doesn't change behavior when the merged tree needs one (a lint error the merge created). If a conflict is in logic, a fix is larger, or a check fails for a reason you can't see at once, abort the merge and start one integration run. Its spec lists the branches, the merge order, the failing evidence and the combined done-when. Merging branches, these small fixes and running checks are the only repo work you do yourself.
 

@@ -226,6 +226,15 @@ Other technical choices the spec leaves open, such as structure, naming inside t
 
 Asking is cheap. The main session answers most questions itself and resumes you within minutes, so never settle one of the user's questions alone to save a round trip. When you do decide something users will notice, because the spec left you no other way to keep moving, mark the Answer item `[product]`: the main session puts those to the user first, and they may reverse it.
 
+**Check before you record.** Before you write an Answer item, test it:
+
+1. Does it touch anything under the spec's "Reserved for the user", even partly, or by a few lines?
+2. Will users notice it: behavior, wording, navigation, what appears or disappears?
+3. Is it hard (one-way or costly to undo) or close (no clear winner, or the deciding fact is the user's)?
+4. Does your own wording hedge: "if you'd rather", "easy to change", "could also", "without changing what X does", "I assumed"?
+
+A yes to any of them makes it a Question, not an Answer: write it as one, tagged, and keep building what it doesn't block. A yes to 2 alone, when the spec already settled the behavior, stays an Answer marked `[product]`. Never argue a decision past this test; if you have to explain why it doesn't count, it counts. Main re-runs the same test on every Answer item.
+
 Write each Answer item when you make the decision, not at the end. The main session reads the ledger while you run. When a later decision replaces an earlier one, add a new item that names the one it replaces.
 
 **Ask early.** Before the first build wave, read the spec for contradictions and for product calls you can already see, and check the delivery path (see the baseline). If any of that leaves a question that is the user's, return one `NEEDS_INPUT` with all of it before you build. Later questions should then be rare.
