@@ -24,6 +24,12 @@ Write code that meets these the first time. Review checks them.
 6. **Canonical layer, canonical helpers.** Put logic in the package, service or module that owns the concept. Don't leak feature logic into shared paths or implementation details through APIs. Reuse the codebase's existing utilities instead of writing near-duplicates.
 7. **Deep modules.** Put a lot of behavior behind a small interface, at a clean seam, testable through that interface. Apply the deletion test to a thin module: if deleting it would concentrate complexity, keep it; if it would only move complexity around, delete it. One adapter is a hypothetical seam, two is a real one, so don't add a seam for one implementation. Terms and depth guidance: `VSTACK/mattpocock/skills/codebase-design/SKILL.md`.
 8. **Parallel and atomic where it's simpler.** Don't serialize independent work for no reason. Don't leave related updates able to half-apply. Skip micro-optimizations, but avoid orchestration that makes the code brittle.
+9. **One source of truth.** Store each fact once and derive the rest. A value that should change when its inputs change is computed, not stored. A historical fact (what was actually charged) is stored. A private, rebuildable cache is fine.
+10. **Functional core, imperative shell.** Put complex or stateful decisions in pure functions that take inputs and return a decision value. Keep I/O, clocks and randomness at the edge. Trivial glue stays as it is.
+11. **Illegal states unrepresentable.** Model real states as a union, not a bag of optional fields and booleans. Parse messy input (IDs, emails, money) once at the boundary into a branded or opaque type, and pass the parsed type inside.
+12. **Replace, don't patch; one axis per argument.** When one owner holds the whole state, set the whole value so retries are safe and half-applied states can't exist. With several concurrent writers, send idempotent deltas or events keyed by id. Keep independent axes independent: one named argument per axis, no sibling function per combination, no positional boolean tail.
+
+Standards 7 and 9 to 12 are the six lenses of `VSTACK/skills/api-design/SKILL.md`. Its `LENSES.md` holds their before and after examples. Where this file and that skill disagree, the skill wins.
 
 ## Scope guard
 
@@ -50,6 +56,11 @@ The team of reviewers' standards lens applies this section to the diff. The revi
 - Is each abstraction earning its keep, or is it just a wrapper? Does it pass the deletion test? Is each module deep, or is its interface nearly as complex as its implementation?
 - Did it add casts, optionality or ad-hoc shapes that hide the real invariant?
 - Is the orchestration more sequential or less atomic than it needs to be?
+- Does it store a second copy of a fact that could be derived, so the two can disagree?
+- Is a decision tangled with I/O, a clock or a database, when it could be a pure function the tests call directly?
+- Can its types hold states that should be impossible? Does it re-validate a raw value the boundary could have parsed once?
+- Does it patch state step by step where setting the whole value would make a retry safe? Does it add a sibling per variant or a boolean flag where a named argument per axis would do?
+- Change the decision this module hides (storage, format, key layout, retry policy): how many callers outside it would change?
 
 ### Flag hard
 
@@ -63,6 +74,8 @@ The team of reviewers' standards lens applies this section to the diff. The revi
 - Copy-pasted logic, or a bespoke helper where a canonical one exists.
 - "Temporary" branching likely to become permanent.
 - Independent async work run in sequence. Partial updates that leave state half-applied.
+- Duplicated state that can drift from its source. Optional-field bags and boolean pairs where a union belongs.
+- Business rules that can't run without a database, network or clock.
 
 ### Remedies to propose
 

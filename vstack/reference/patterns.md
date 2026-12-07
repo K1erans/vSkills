@@ -12,9 +12,9 @@ orchestrator --+--> 3. best of N:          N builders, same brief --> checks pic
 | Pattern | Use it when | pstack underneath |
 |---|---|---|
 | 1. Builder + verifier | A risky foundation that other items build on: shared types, the data model, concurrency, security. Other items are built test-first and left to the end review. | interrogate, for big or risky diffs |
-| 2. Split into lanes | The work splits into parts whose files don't overlap | swarm, for checks across many slices |
+| 2. Split into lanes | The work splits into parts whose files don't overlap | `VSTACK/skills/swarm`, for checks across many slices |
 | 3. Best of N | One hard-to-get-right piece with an objective check: a flaky fix, a perf target, a tricky parser. Also what poteto-mode's "bakeoff" means here. | replaces arena |
-| 4. Team of reviewers | Every run, after integration and before delivery, sized to the change: one combined reviewer for a small fix, at least a breaker and a reader otherwise, more lenses for a wide or risky change | interrogate, blast-radius, no-comments, `coding-standards.md` |
+| 4. Team of reviewers | Every run, after integration and before delivery, sized to the change: one combined reviewer for a small fix, at least a breaker and a reader otherwise, more lenses for a wide or risky change | interrogate, blast-radius, `VSTACK/skills/simplify`, `VSTACK/skills/api-design`, `coding-standards.md` |
 
 Models come from `~/.claude/rules/vstack-models.md` (`hard builders`, `builders`, `reviewers`, `mechanical`; the orchestrate skill says which builder line a slice gets) and `~/.claude/rules/pstack-models.md` (`interrogate reviewers`, `swarm workers`). Never run a role above its line.
 
@@ -36,7 +36,7 @@ Cut as many lanes as the work allows. A file that two lanes touch is not a reaso
 3. **Worktree lanes.** When two or more lanes must change the same file, list that file in the contract as shared, with the lanes that touch it and a merge order. Each of those lanes runs in its own worktree (`isolation: "worktree"`). Take a checkpoint commit first (see the orchestrate skill's Checkpoints), because a worktree starts from the last commit. Prefer cuts where the shared file only gets additions, such as a registry, an index or a routes table.
 4. Spawn every lane, checkout and worktree alike, in one message, each on the builder line its slice calls for.
 5. Merge each worktree lane when its builder reports PASS, in the contract's order, with `git merge --no-ff <its branch>`. Resolve a conflict of about 10 lines or fewer yourself. Give a bigger one to a fresh merge worker with both branches, the contract and the lanes' reports. Re-run the contract's checks after the last merge.
-6. For checks across many slices rather than builds (coverage, audits, races, a gauntlet), follow `PSTACK/skills/swarm/SKILL.md` with the `swarm workers` line.
+6. For checks across many slices rather than builds (coverage, audits, races, a gauntlet), follow `VSTACK/skills/swarm/SKILL.md`, not pstack's swarm. Its output folder is `RUN/research/swarm-<slug>/`.
 7. Lanes are built test-first and left to the end review, unless a lane is a risky foundation for others (see builder + verifier).
 
 ## 3. Best of N
@@ -57,8 +57,8 @@ Runs once on the integrated result, after every lane is in and before delivery. 
    - **Reader (contract fit and standards):** does it match `contract.md`, and the spec's done-when, user stories and scope? Does it follow the repo's CLAUDE.md? Flag every place where the spec's literal wording conflicts with CLAUDE.md or the domain's rules (for example, a float formula for money), and say which one the code followed. On a small team, this reviewer also takes the Standards lens.
    - **Blast radius:** what outside the diff could this break? Follows `PSTACK/skills/blast-radius/SKILL.md`.
    - **Standards:** apply the Review section of `VSTACK/reference/coding-standards.md` against the contract's Standards section. Its blocking findings are fix items unless you record a justification. A restructuring outside the spec's scope follows that file's scope guard.
-   - **Minimalism:** what can be deleted? Run `PSTACK/skills/no-comments/SKILL.md`, which spawns `vstack:comment-sicko`, as part of this lens.
+   - **Minimalism:** what can be deleted? Follow `VSTACK/skills/simplify/SKILL.md`, read-only: every lens there, the inversion question included, reported with a quoted line. Removing a feature goes to you as a scope-guard Question, never a fix. A pass with no findings is a good result.
    - Add **security** or **performance** when the change touches auth, input handling, secrets, or a hot path.
 3. For a large or contested diff with real risk (about 200 or more lines, or 5 or more files), consider replacing the correctness and contract lenses with `PSTACK/skills/interrogate/SKILL.md`.
-4. Each finding needs a failing run or a quoted line. Keep only the proven ones. Start fixing an area as soon as its findings are in. Batch accepted findings into as few fresh builders as file ownership allows, then run one fresh re-check of all the fixes together (small fixes pinned by a test that failed first: the orchestrator checks them itself). Run the whole team again only when a fix changed behavior broadly.
+4. Each finding needs a failing run or a quoted line. Keep only the proven ones. When several reviewers flag the same spot, rank it higher: convergence is the strongest signal. Start fixing an area as soon as its findings are in. Batch accepted findings into as few fresh builders as file ownership allows, then run one fresh re-check of all the fixes together (small fixes pinned by a test that failed first: the orchestrator checks them itself). Run the whole team again only when a fix changed behavior broadly. A re-check reads the current files and their callers fresh, not only the fix diff, because a fix can expose new redundancy.
 5. Run `git status` afterward to confirm no reviewer edited anything.

@@ -8,7 +8,7 @@
     {
       "name": "vstack",
       "source": "./vstack",
-      "description": "Three-tier development mode. Type /vstack:main and spec the work; an orchestrator runs workers and reports back. Also ships /vstack:architecture, /vstack:explain, /vstack:catchup, /vstack:ketchup-video, /vstack:learn and /vstack:setup. Bundles pstack and Matt Pocock's grilling, domain-modeling, to-spec, codebase-design and improve-codebase-architecture as libraries."
+      "description": "Three-tier development mode. Type /vstack:main and spec the work; an orchestrator runs workers and reports back. Also ships /vstack:architecture, /vstack:explain, /vstack:catchup, /vstack:ketchup-video, /vstack:learn and /vstack:setup, plus standalone skills built on Kit Langton's: /vstack:decisions, /vstack:swarm, /vstack:simplify, /vstack:api-design and /vstack:first-principles. Bundles pstack and Matt Pocock's grilling, domain-modeling, to-spec, codebase-design and improve-codebase-architecture as libraries."
     }
   ]
 }

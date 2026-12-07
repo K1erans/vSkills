@@ -26,7 +26,7 @@ In T3 Code, the orchestrator is a `delegate_task` child thread. In plain Claude 
 
 Type `/vstack:main` and describe the task. Main goes straight to grilling you, using Matt Pocock's grilling and domain-modeling skills together:
 
-- **Rounds of questions.** Main maps the decisions as a tree. Each round, it asks every question it can ask now, numbered, each with a recommended answer. Answering "yes" accepts the recommendation.
+- **One question at a time.** Main maps the decisions as a tree, then asks them one per message, simplest or most blocking first, with its pick at the top (`/vstack:decisions`, built on Kit Langton's skill). Answering "yes" accepts the pick.
 - **Facts are main's job.** When a question needs a fact from the code, main sends an explorer subagent instead of asking you. Only the questions that depend on that fact wait for it.
 - **Docs as you go.** Main checks your terms against `GLOSSARY.md` and updates it the moment a term settles. It offers an ADR only for a decision that is hard to reverse, surprising without context, and the result of a real trade-off. The glossary and ADRs are the only repo files main writes.
 - **Forks main leaves alone.** A fork that running something can settle goes to the orchestrator, not to you.
@@ -68,8 +68,9 @@ Each time a worker finishes, the orchestrator checks for questions that are your
 - product, UX or scope calls the spec doesn't settle
 - irreversible actions the spec didn't grant, such as deploying, merging or deleting data
 - contradictions in the spec
+- hard or close calls, even technical ones: anything one-way or costly to undo (a data format, a public API, a new dependency, a deletion), and anything without a clear winner. Neither the orchestrator nor main settles these.
 
-If there are any, it starts nothing new, lets the running workers finish, then parks and returns `NEEDS_INPUT`. Main tells you where the run stands, lists the decisions made for you since the last stop, and asks the questions, each with a recommendation. Your answers resume the same orchestrator, with its context intact. This can happen several times in a run.
+If there are any, it starts nothing new, lets the running workers finish, then parks and returns `NEEDS_INPUT`. Main tells you where the run stands, lists the decisions made for you since the last stop, and asks the questions one per message, each with its pick, the fact that would flip it, and whether it can be undone. Your answers resume the same orchestrator, with its context intact. This can happen several times in a run.
 
 Technical choices the spec leaves open are the orchestrator's: code structure, naming, test layout, libraries already in use. It tells you about the ones you'd want to know as decisions at the next stop.
 
@@ -154,7 +155,8 @@ You never have to open these. Main relays what you need.
 
 - **`/vstack:architecture`** looks for places where the codebase's structure causes friction: shallow modules, leaky seams, code that's hard to test. It runs Matt Pocock's improve-codebase-architecture: hot spots from git history, then a visual report of opportunities shown in the thread, each with a before and after. You pick one, it grills you through it using codebase-design's terms (module, interface, depth, seam, adapter, leverage, locality), then it carries on as `/vstack:main`: spec, your go, a run.
 - **`/vstack:explain`** answers "how does X work" (pstack's how), "why is X like this" (why), or "help me understand X" (teach). It is read-only and starts no run.
-- **`/vstack:catchup`** covers open runs and this chat by default, or your recent work on a topic (pstack's ketchup and recall). It ends with everything waiting on you.
+- **`/vstack:catchup`** covers open runs and this chat by default, or your recent work on a topic. Kit Langton's catch-up shape (headline, deltas only, runs grouped by goal, phone-safe) with pstack's ketchup and recall underneath. It ends with everything waiting on you.
+- **`/vstack:decisions`, `/vstack:swarm`, `/vstack:simplify`, `/vstack:api-design`, `/vstack:first-principles`** are built on Kit Langton's skills and work without a run. The tiers use them too: main asks through decisions, `/vstack:architecture` audits through api-design and swarm, the orchestrator handles a `BLOCKED` limit through first-principles, and the review's minimalism lens is simplify. Kit's version wins wherever it and a bundled skill disagree.
 - **`/vstack:ketchup-video`** gives the same catch-up as a short subtitled video of slides, built with SVG, `rsvg-convert` and `ffmpeg`. It saves to `C:\Users\krkea\Videos\<Project>\`.
 - **`/vstack:learn`** turns lessons from a run or chat into fixes, and asks for your approval before it edits anything. Tier mistakes become edits to vstack. Repeated agent mistakes in a repo become guards there, run as a vstack run (pstack's correct). Your working preferences go to `~/.claude/rules/vstack-prefs.md`.
 - **`/vstack:setup`** does everything in one pass, with one question round:
@@ -172,6 +174,7 @@ You never have to open these. Main relays what you need.
 | How the orchestrator runs | `vstack/skills/orchestrate/SKILL.md` |
 | The patterns | `vstack/reference/patterns.md` |
 | The coding standards | `vstack/reference/coding-standards.md` |
+| The Kit Langton hybrids | `vstack/skills/{catchup,decisions,swarm,simplify,api-design,first-principles}/SKILL.md` |
 | Which bundled skill each tier runs, and overrides of bundled skills | `vstack/reference/tiers.md` |
 | The spec or ledger layout | `vstack/templates/spec.md`, `vstack/templates/coordinator.md` |
 | Models | `/vstack:setup`, or the two rule files directly |
