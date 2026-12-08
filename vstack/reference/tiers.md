@@ -15,7 +15,7 @@ vstack bundles pstack at `VSTACK/pstack` and five Matt Pocock skills at `VSTACK/
 | `AskQuestion` / `AskUserQuestion` | Only tier 1 asks the user. Tier 2 writes a Question item in `RUN/COORDINATOR.md`. Tier 3 puts the question in its report. Tier 1 uses the widget only for `/vstack:setup`. Grilling, run questions, `[product]` reversals and the architecture pick go one decision per message, per `VSTACK/skills/decisions/SKILL.md`. |
 | `ketchup`'s reply shape | `VSTACK/skills/catchup/SKILL.md` wins: headline, deltas only, runs grouped by goal, phone-safe Markdown. |
 | pstack's `swarm` | `VSTACK/skills/swarm/SKILL.md` |
-| Edit a skill under `.cursor/skills/` or the plugin cache | Edit the vstack source repo (`~/projects/vSkills/vstack/`), never `vstack/pstack/`, because a sync replaces that folder |
+| Edit a skill under `.cursor/skills/` or the plugin cache | Edit the vstack source repo (the `vstack/` folder of your clone of `K1erans/vSkills`), never `vstack/pstack/`, because a sync replaces that folder |
 | poteto-mode's "Bakeoff → arena" | Best of N, from `VSTACK/reference/patterns.md`. vstack doesn't run `arena`. |
 | Matt Pocock's "Call the Skill tool with X" | Read `MATT/skills/X/SKILL.md` and follow it. |
 | to-spec's issue tracker, `ready-for-agent` label, `/setup-matt-pocock-skills` | Drop them. The spec is the Markdown file `RUN/spec.md`. |
@@ -74,7 +74,7 @@ A skill listed under a tier is run by that tier. A skill that spawns its own sub
 
 ### Tier 2: orchestrator
 
-How poteto-mode is used: the orchestrator is the agent that "receives `/poteto-mode`". It reads `poteto-mode/SKILL.md` in full at the start of every run and works under it. That means its non-negotiables, the Principles index (it reads a leaf `principle-*` skill before it cites one), the Autonomy and Subagents rules, and the playbook that fits the work, copied into its todo list. The orchestrate skill's own rules win where they conflict, such as never asking the user and sending one report. Workers don't run poteto-mode. They read its `worker.md`, the operator rules every spawned agent gets. A playbook step that wants a delegate in poteto style spawns `vstack:poteto-agent`, which reads poteto-mode itself.
+How poteto-mode is used: the orchestrator is the agent that "receives `/poteto-mode`". It reads `poteto-mode/SKILL.md` in full at the start of every run except a fast-path run (the orchestrate skill's First reads) and works under it. That means its non-negotiables, the Principles index (it reads a leaf `principle-*` skill before it cites one), the Autonomy and Subagents rules, and the playbook that fits the work, tracked in `COORDINATOR.md`. The orchestrate skill's own rules win where they conflict, such as never asking the user and sending one report. Workers don't run poteto-mode. They read its `worker.md`, the operator rules every spawned agent gets. A playbook step that wants a delegate in poteto style spawns `vstack:poteto-agent`, which reads poteto-mode itself.
 
 | When | Read and follow |
 |---|---|

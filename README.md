@@ -74,7 +74,7 @@ Each vendored folder has an `UPSTREAM` file that records the commit it came from
 ## Install
 
 ```bash
-claude plugin marketplace add ~/projects/vSkills   # first time only
+claude plugin marketplace add K1erans/vSkills   # first time only
 claude plugin install vstack@vskills
 ```
 

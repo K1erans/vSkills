@@ -15,7 +15,7 @@ Cheap parallel workers for breadth across **disjoint** angles, then one strong l
 2. Choose the shape. **Slices** (coverage: each worker a disjoint angle or area), a **race** (N workers on the same brief; declare `first pass`, `rank all` or `best-of` before spawning), or a mix.
 3. Size it to the real unknowns: 0 to 30 workers. Skip the swarm when a few files or one query settle it.
 4. Pick the output folder `OUT`: `RUN/research/swarm-<slug>/` inside a vstack run, otherwise `~/.claude/vstack/research/<repo>/swarm-<slug>/`.
-5. Pick models. Read-only workers and scouts run on a fast, cheap model: the `swarm workers` line of `~/.claude/rules/pstack-models.md`, else `haiku`. A worker that must write or run code takes the `builders` line of `~/.claude/rules/vstack-models.md` (default `sonnet high`). The strong pass takes its `orchestrator` line (default `opus high`).
+5. Pick models. Read-only workers and scouts run on the `swarm workers` line of `~/.claude/rules/pstack-models.md`, else the `builders` line of `~/.claude/rules/vstack-models.md` (default `opus medium`). A worker that must write or run code takes the `builders` line. The strong pass takes its `orchestrator` line (default `opus high`).
 
 ## 2. The pipeline (stages 0 and 3 are optional; never skip stage 2)
 

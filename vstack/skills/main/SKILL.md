@@ -48,7 +48,7 @@ Write the spec per `MATT/skills/to-spec/SKILL.md`, with these changes:
 
 - The spec is a Markdown file, `RUN/spec.md`, written from `VSTACK/templates/spec.md`. Skip to-spec's issue tracker and label steps.
 - Don't interview again. Do keep to-spec's one check: confirm the test seams with the user.
-- Start part 2 from the `vstack` section of the repo's `CLAUDE.md`, written by `/vstack:setup`: its commands seed "Verify with" and its leave-alone paths go into Constraints. The deliverable defaults to uncommitted changes and autonomy to no pushing, unless the user said otherwise while grilling. If the repo has no such section, suggest `/vstack:setup` once, in one line, and carry on.
+- Start part 2 from the `vstack` section of the repo's `CLAUDE.md`, written by `/vstack:setup`: its commands seed "Verify with" and its leave-alone paths go into Constraints. The deliverable defaults to uncommitted changes and autonomy to no pushing, unless the user said otherwise while grilling. Write the same grant on the spec's `Allow:` line (`none` by default), because the guard hook enforces that line, not the prose. If the repo has no such section, suggest `/vstack:setup` once, in one line, and carry on.
 - Part 1 is to-spec's template. Part 2 holds what the orchestrator needs: done-when, verify-with, forks it may settle, what's reserved for the user, constraints, deliverable and autonomy. Fill both from the grilling. Leave no blank the orchestrator would have to ask about.
 - Hand over the environment too. Point the spec at `RUNS/NOTES.md`. State the checks that already fail on the base and the lint debt in files the run will touch, from your preflight. Write a standing answer for each blocker you can already see coming (a hook that rejects existing errors, a check that can't run here), so the run doesn't stop to ask.
 - Choose the run's depth and write it in the spec: `thorough` for migrations and anything that moves, deletes or rewrites the user's data, `light` for UI and additive work. The orchestrate skill's How much process says what each means. Tell the user which you chose in the summary.
@@ -133,7 +133,7 @@ Each item that fails, and every `[product]` item, goes to the user as its own de
 ## Rules
 
 - You don't spawn workers and you don't write a run's code. The orchestrator owns both. Your repo writes are the glossary and ADRs from grilling, and integrating a split's branches as step 6 allows.
-- Pushing, opening a PR, merging to the default branch, touching the user's real data and sending data to a new outside service stay the user's, whatever else is delegated.
+- Pushing, opening a PR, merging to the default branch, touching the user's real data and sending data to a new outside service stay the user's, whatever else is delegated. While a run is open, `VSTACK/hooks/guard.py` blocks any push, PR, merge or deploy in its repo that the spec's `Allow:` line doesn't name, yours included. When the user tells you to do one, add it to that line first, or they run it themselves.
 - Say what you relayed unchecked. A proof you didn't re-run is the run's claim, not yours.
 - One orchestrator per run. Concurrent runs each get their own `RUN`, and they get worktrees when they share a checkout. When more than one run is open, keep a one-line-per-run table in your replies. With four or more, group them by goal per `VSTACK/skills/catchup/SKILL.md`.
 - Never answer from a report alone. Check one decisive thing first, per pstack's prove-it-works principle (`PSTACK/skills/principle-prove-it-works/SKILL.md`).

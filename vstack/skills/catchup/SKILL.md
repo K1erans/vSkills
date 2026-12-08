@@ -17,7 +17,7 @@ Take the scope from the user's words. With none, cover open runs if there are an
 |---|---|
 | **Runs** | List run folders in `~/.claude/vstack/runs/<repo>/`, where `<repo>` is this checkout's folder name. A run is open when it has no `final.md`, or when its `COORDINATOR.md` has an unchecked Question or Answer. For each open run, read `COORDINATOR.md` and `run.md`: the phase, what's done with its proof, and every open Question with its recommendation. |
 | **This chat** | Gather per ketchup: your work since the user's last message, subagent reports, the current state of every PR, CI run or agent the chat touched. Check each number against its source. |
-| **A topic or "my recent work"** | Follow `PSTACK/skills/recall/SKILL.md`. Run its history subagents on the `explorers` line of `~/.claude/rules/vstack-models.md` (default `sonnet medium`). Include runs whose spec mentions the topic. |
+| **A topic or "my recent work"** | Follow `PSTACK/skills/recall/SKILL.md`. Run its history subagents on the `explorers` line of `~/.claude/rules/vstack-models.md` (default `opus medium`). Include runs whose spec mentions the topic. |
 
 ## 2. The reply
 

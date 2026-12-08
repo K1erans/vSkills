@@ -24,7 +24,7 @@ One line: what we want, what blocks it, and who says it's blocked (docs, an erro
 
 ## 2. Research both ends
 
-Spawn 2 or 3 read-only `Explore` subagents in one message, on the `explorers` line of `~/.claude/rules/vstack-models.md` (default `sonnet medium`), one angle each:
+Spawn 2 or 3 read-only `Explore` subagents in one message, on the `explorers` line of `~/.claude/rules/vstack-models.md` (default `opus medium`), one angle each:
 
 - **Primary sources:** the dependency's source code, specs, release notes and papers, old and new.
 - **Prior art:** how other projects solved it, and what users ask for in its issues.

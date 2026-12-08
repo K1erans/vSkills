@@ -16,7 +16,7 @@ The interactive version is [`end-to-end-flow.html`](end-to-end-flow.html).
 |---|---|---|---|
 | 1 | Main thread (`/vstack:main`) | Opus 5.5 high | Holds the original context. Grills you, writes the spec, relays questions, checks the result. It's your only window on a run. |
 | 2 | Orchestrator, one per run | Opus 5.5 high | Owns the run from the spec onward. Writes the contract, dispatches workers, judges their work, delivers. |
-| 3 | Workers | Builders on Opus 5.5 medium for hard slices or Sonnet 5.5 high for routine ones (the orchestrator picks per slice), reviewers on Sonnet 5.5 high, explorers on Sonnet 5.5 medium, Haiku medium for mechanical work | Build, verify and review. They report to the orchestrator only. |
+| 3 | Workers | Opus 5.5 medium for builders (hard and routine), explorers and mechanical work. Review teams mix Opus 5.5 medium and Sonnet 5.5 medium | Build, verify and review. They report to the orchestrator only. |
 
 In T3 Code, the orchestrator is a `delegate_task` child thread. In plain Claude Code, it is the `vstack:orchestrator` background subagent. Workers are native `Agent` subagents under the orchestrator.
 

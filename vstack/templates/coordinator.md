@@ -30,4 +30,4 @@ For the user to hear: a decision made on their behalf, a best-of-N pick, a findi
 
 | id | role | pattern | slice | model | handle | state | verdict |
 |---|---|---|---|---|---|---|---|
-| b1 | builder | lanes | src/engine.js | sonnet high | <agent id> | done | PASS |
+| b1 | builder | lanes | src/engine.js | opus medium | <agent id> | done | PASS |
