@@ -66,6 +66,8 @@ Depth: <thorough | light> (<why>)
 
 Autonomy: <May it push the branch? Open a PR? It never merges, deploys, deletes data or force-pushes a shared branch unless this line says so.>
 
+Allow: <none | any of push, pr, merge, deploy. Match Autonomy. While the run is open, vstack's guard hook blocks every push, PR, merge or deploy in this repo that this line doesn't name. Only the main session edits it, and only on the user's word.>
+
 ## Code map
 
 <What grilling already found in the code, so the orchestrator doesn't trace it again. One line each: `path` (or `path:symbol`) and what it does for this change. Cover the entry points, the modules to change, existing patterns to copy, and test prior art. Full explorer summaries: RUN/research/.>

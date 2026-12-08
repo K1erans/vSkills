@@ -20,7 +20,7 @@ Pick one from the question, then read that skill and follow it:
 | Why X is shaped this way, why Y was picked, where a number came from, what caused a regression | `PSTACK/skills/why/SKILL.md` |
 | To really understand a change or subsystem, or both of the above | `PSTACK/skills/teach/SKILL.md` |
 
-Run every subagent these skills spawn on the `explorers` line of `~/.claude/rules/vstack-models.md` (default `haiku medium`), read-only, so file dumps stay out of this chat. Use the `reviewers` line instead when the question needs judgment across many files, such as a design rationale or a postmortem.
+Run every subagent these skills spawn on the `explorers` line of `~/.claude/rules/vstack-models.md` (default `opus medium`), read-only, so file dumps stay out of this chat. Use the `reviewers` line instead when the question needs judgment across many files, such as a design rationale or a postmortem.
 
 ## Answer
 

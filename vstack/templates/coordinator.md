@@ -6,14 +6,15 @@ The run's ledger between the orchestrator and the main session. The user doesn't
 
 ## Question
 
-Questions for the user. The orchestrator stops once its running workers finish, main asks them, and the answers resume the run.
+Questions for the user. The orchestrator stops once its running workers finish, main asks them one per message (`VSTACK/skills/decisions/SKILL.md`), and the answers resume the run. Write each in plain English so it stands alone. Main never answers a `[hard]` or `[close]` item itself.
 
-- [ ] Q1 · <question>. Recommend: <answer>, because <reason>. Blocks: <what waits on it, or "nothing yet">. From: <worker id | orchestrator>
+- [ ] Q1 · <[hard] | [close] | [product] | [scope]> <question>. Recommend: <answer>, because <reason>. Hinge: <the one fact that would flip the pick>. Undo: <easy | one-way>. Blocks: <what waits on it, or "nothing yet">. From: <worker id | orchestrator>
+  <optional: a short example, a 2 to 3 column table, or a Mermaid diagram of the options>
   >
 
 ## Answer
 
-For the user to hear: a decision made on their behalf, a best-of-N pick, a finding worth knowing. Written when the decision is made. `[product]` marks one users will notice; main puts those to the user first.
+For the user to hear: a decision made on their behalf, a best-of-N pick, a finding worth knowing. Written when the decision is made. `[product]` marks one users will notice; main puts those to the user first. Before writing an item, the orchestrator tests it (reserved for the user? users notice? hard or close? hedged wording?); a yes makes it a Question. Main re-runs the test on every item.
 
 - [ ] A1 · <[product] if users will notice> <what>. Why: <reason or principle>. Evidence: <path or command>
 
@@ -29,4 +30,4 @@ For the user to hear: a decision made on their behalf, a best-of-N pick, a findi
 
 | id | role | pattern | slice | model | handle | state | verdict |
 |---|---|---|---|---|---|---|---|
-| b1 | builder | lanes | src/engine.js | sonnet high | <agent id> | done | PASS |
+| b1 | builder | lanes | src/engine.js | opus medium | <agent id> | done | PASS |

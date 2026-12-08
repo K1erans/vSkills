@@ -21,7 +21,7 @@ Look for corrections the user made, fix rounds, respawns, gaps, findings that a 
 
 | Lesson | Route | Follow |
 |---|---|---|
-| A vstack tier did the wrong thing: bad dispatch, wrong pattern, a weak brief, noisy main session | Edit the vstack source: `~/projects/vSkills/vstack/skills/`, `reference/` or `templates/` | `PSTACK/skills/reflect/SKILL.md` |
+| A vstack tier did the wrong thing: bad dispatch, wrong pattern, a weak brief, noisy main session | Edit the vstack source: the `vstack/skills/`, `vstack/reference/` or `vstack/templates/` folder of your clone of `K1erans/vSkills` | `PSTACK/skills/reflect/SKILL.md` |
 | A pstack skill was wrong for this setup | An override row in `vstack/reference/tiers.md`, or a rule in the tier skill that runs it. Never edit `vstack/pstack/`, because a sync replaces it. | `reflect` |
 | Agents keep making the same mistake in this repo | A guard in the repo: architecture, then types, then a lint whose error names the fix, then a test, docs last | `PSTACK/skills/correct/SKILL.md` |
 | How the user likes to work: scope, review taste, delegation, wording | `~/.claude/rules/vstack-prefs.md`, an always-loaded rule every tier sees. Create it if missing, with one line per preference. | `PSTACK/skills/automate-me/SKILL.md`, writing to that file instead of a mode skill |

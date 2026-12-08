@@ -48,7 +48,17 @@ Splitting a task into parallel runs, and giving lanes that share a file their ow
 | `/vstack:learn` | Turn what a run taught into skill edits, repo guards and saved preferences |
 | `/vstack:setup` | Pick the models, make sure the repo is ready to work in, and write its `vstack` section in CLAUDE.md, in one pass |
 
-These are the only commands. The bundled skills below are read by the tiers and never appear in your menu.
+These work on their own too, without `/vstack:main`, and also trigger from plain words ("catch me up", "swarm this"). They're built on [Kit Langton's skills](https://skills.kitlangton.com/), which take priority over the bundled pstack and Matt Pocock skills wherever they disagree:
+
+| Command | Use it to |
+|---|---|
+| `/vstack:decisions` | Make the open calls one at a time: pick first, a visual when it helps, the hinge and whether it can be undone |
+| `/vstack:swarm` | Fan out cheap parallel workers, then one strong pass that reads every report, as a Claude Code Workflow |
+| `/vstack:simplify` | Delete concepts, state, indirection and work while keeping every feature and contract |
+| `/vstack:api-design` | Design or audit an API or module boundary with six lenses and real call sites |
+| `/vstack:first-principles` | Test whether a tool or library really "can't", and find a way under the limit |
+
+The bundled skills below are read by the tiers and never appear in your menu.
 
 ## What's bundled
 
@@ -56,6 +66,7 @@ These are the only commands. The bundled skills below are read by the tiers and 
 |---|---|---|
 | `vstack/skills/`, `agents/`, `reference/`, `templates/` | The vstack mode itself | This repo |
 | `vstack/pstack/` | Lauren Tan (poteto)'s [pstack](https://github.com/cursor/plugins/tree/main/pstack): poteto-mode, its playbooks and principles, and the review and verification skills | Vendored unchanged from `cursor/plugins` at `harness/pstack/claude-code`. MIT. |
+| `vstack/skills/{catchup,decisions,swarm,simplify,api-design,first-principles}` | Hybrids built on Kit Langton's [skills](https://skills.kitlangton.com/), merged with their pstack and Matt Pocock counterparts | Adapted, with credit at the end of each file. Kit's version wins on any conflict. |
 | `vstack/mattpocock/` | Matt Pocock's [grilling, domain-modeling, to-spec, codebase-design and improve-codebase-architecture](https://github.com/mattpocock/skills) | Vendored unchanged. MIT. |
 
 Each vendored folder has an `UPSTREAM` file that records the commit it came from.
@@ -63,7 +74,7 @@ Each vendored folder has an `UPSTREAM` file that records the commit it came from
 ## Install
 
 ```bash
-claude plugin marketplace add ~/projects/vSkills   # first time only
+claude plugin marketplace add K1erans/vSkills   # first time only
 claude plugin install vstack@vskills
 ```
 

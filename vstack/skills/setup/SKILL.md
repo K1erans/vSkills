@@ -21,13 +21,13 @@ Claude Code loads every `.md` in `~/.claude/rules/` into new sessions, so model 
 3. Ask one AskUserQuestion with three questions. When the files exist, the first option of each is "Keep current", with the current value in its label:
    - **Budget:** `large — xhigh`, `medium — high`, `small — medium`. It moves every role's effort per setup-pstack step 3(b). No role goes above `xhigh`.
    - **Orchestrator:** the model for tier two. Recommend `opus high`.
-   - **Workers:** builders and reviewers on one model, or split. Recommend `hard builders: opus medium` (the orchestrator picks it for hard slices), with `builders` and `reviewers` on `sonnet` at the budget's effort.
+   - **Workers:** every worker role on one model, or split. Recommend `opus medium` for `hard builders`, `builders`, `explorers` and `mechanical`, and `opus medium, sonnet medium` for `reviewers`, so a review team mixes the two models.
 4. If every answer is "Keep current", write nothing. Otherwise overwrite each file whole, so re-runs give the same result:
 
 `~/.claude/rules/vstack-models.md` (roles and defaults are in the orchestrate skill's Models section):
 
 ```
-# vstack tier models. One line per role: <alias> <effort>. Aliases: opus, sonnet, haiku, fable. All roles run on the native Agent tool.
+# vstack tier models. One line per role: <alias> <effort>, or several comma-separated to take in turn. Aliases: opus, sonnet, haiku, fable. All roles run on the native Agent tool.
 # Written by /vstack:setup. Roles under the orchestrator never run above the effort written here.
 <the user's kept comment lines>
 orchestrator: <alias> <effort>

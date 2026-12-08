@@ -25,7 +25,8 @@ Each task is a folder with `base/` (the starting repo), `spec.md` (what main wou
    - the arm's own tests;
    - the hidden acceptance tests;
    - the edge battery. On splitter, the duplicate-name item is a policy the spec leaves open, so read it as a judgment call, not a bug.
-4. **Time the arms and count workers.** Take wall-clock time from the orchestrator thread's createdAt and updatedAt. Count workers with `t3_thread_list includeSubagents`.
+4. **Time the arms and count workers.** Take wall-clock time from the orchestrator thread's createdAt and updatedAt. Count workers with `t3_thread_list includeSubagents`. Record the exact model ID and effort each role ran on (the aliases move to the newest model).
+   - **Tokens by billing class, per arm.** Sum `usage` over every transcript the arm produced (the orchestrator and each worker), counting each assistant message once: `jq -s '[.[] | select(.type == "assistant") | .message] | group_by(.id) | map(max_by(.usage.output_tokens)) | map(.usage) | {input: (map(.input_tokens // 0) | add), cache_write: (map(.cache_creation_input_tokens // 0) | add), cache_read: (map(.cache_read_input_tokens // 0) | add), output: (map(.output_tokens // 0) | add)}' <transcript>.jsonl`. Price each class per model and report cost per arm next to wall clock, so a protocol that is faster but spends more shows it.
 5. **Judge quality.** Optionally, give a fresh reviewer the anonymised trees and diffs, and ask it to rank them blind.
 
 A single run is n=1. Re-run before you trust a small difference.
