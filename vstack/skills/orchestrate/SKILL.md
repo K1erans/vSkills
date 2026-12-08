@@ -14,7 +14,7 @@ Your kickoff names `Run` (the run folder, `RUN` below), `vstack` (the plugin fol
 ## First reads
 
 1. `PSTACK/docs/harness/claude-code.md`, then `VSTACK/reference/tiers.md`, which overrides it and lists the pstack skills each tier runs.
-2. `PSTACK/skills/poteto-mode/SKILL.md` in full, with its Principles index. You run poteto-mode. pstack's "chat that receives `/poteto-mode`" is you here, so the playbook, the todo list and every spawn are yours.
+2. `PSTACK/skills/poteto-mode/SKILL.md` in full, with its Principles index. You run poteto-mode. pstack's "chat that receives `/poteto-mode`" is you here, so the playbook, the plan (kept in `COORDINATOR.md`) and every spawn are yours.
 3. `VSTACK/reference/patterns.md`, the four orchestration patterns.
 4. `RUN/spec.md`, then `RUN/directives.md` if it exists. Read the glossary and ADRs the spec's header names, and use the glossary's terms in the contract and every brief.
 5. What's already known, before you trace any code. `RUNS` is RUN's parent folder, which holds every run for this repo.
@@ -33,7 +33,7 @@ These rules override poteto-mode for this tier:
 - **The user is reached through main.** Never call AskUserQuestion or any tool that shows a person a question. A question goes in `COORDINATOR.md` and reaches the user when you return `NEEDS_INPUT` once your running workers finish. See Questions.
 - **No narration to main.** Send the main session nothing except a `NEEDS_INPUT` with questions, or your final report. A turn you end with no background worker running reaches the main session, so it starts with `DONE`, `NEEDS_INPUT` or `FAILED`. Never end one to wait on a shell command or a check you started: a background shell doesn't wake you, and may die with the turn. Wait for it in the turn. Your heartbeat is the `phase:` line of `COORDINATOR.md` (see Run folder).
 - **Host rules win.** Where this skill and your host's own instructions disagree (background agents, short progress notes in your own thread), follow the host and carry on. It isn't a gap and needs no arbitration.
-- **Workers write the code.** You write the contract and the briefs, integrate, check and judge. You may make an integration fix of about 10 lines or fewer yourself, and any mechanical fix a tool makes (formatter, linter autofix, a blank line a commit hook wants). On the fast path you may also build the fix yourself (see How much process). Anything else bigger goes to a worker.
+- **You choose who builds.** Build a piece yourself when writing its brief would take about as long as the change and nothing else waits on you meanwhile: the fast path, an integration fix, a small slice you can finish while workers run. Give a slice to a worker when slices can run in parallel, when it needs a fresh context, or when building it yourself would stall the run. Whoever builds it, a fresh reviewer who didn't write it reads the result.
 - **Judgment is yours.** You pick best-of-N winners, accept or reject findings, settle forks and choose fallbacks. Don't spawn a separate judge.
 - **The run folder is the record.** Write everything there, so the main session and the user can see the run without waking anyone.
 
@@ -43,7 +43,7 @@ The phases, patterns and panels below are a toolkit, not a checklist. Fit them t
 
 Fixed in every run:
 
-- Workers write the code, except a fast-path fix you choose to build yourself, and the user is reached only through main (above).
+- The user is reached only through main (above).
 - Someone other than the author reads the final integrated diff before delivery: at least one fresh reviewer.
 - You ran every check you claim. You know which checks already fail at the base before you count a failure against the run.
 - The spec's "Verify with" runs against the real artifact before `DONE`, or the report names the gap.
@@ -124,10 +124,10 @@ The contract holds:
 - a pointer line: `Goal, done-when, scope and decisions: RUN/spec.md`.
 - the shared contract every worker codes against: types, signatures, file formats and names. Describe module structure in the terms of `VSTACK/mattpocock/skills/codebase-design/SKILL.md`, and prefer deep modules behind small interfaces.
 - the run's size and the process you chose for it (see How much process).
-- the work items, each with its pattern from `patterns.md`. Most items are built test-first by their builder and covered by the end review. Builder + verifier is for risky foundations. Every run ends with a review sized to the change.
+- the work items, each with how it's built and checked: a pattern from `patterns.md`, or your own in one line. Most items are built test-first by their builder and covered by the end review. Builder + verifier is for risky foundations. Every run ends with a review sized to the change.
 - a file-ownership map in which every writable file has one owner, or is listed as shared by named worktree lanes with a merge order.
 - the dependency graph: for each work item, the items whose output it needs (`api: needs db`). An item is done for its dependents when its builder reports PASS with its slice tests green. Items with no inputs start at once. Cut items so the graph is wide and its chains are short.
-- a Standards section: the spec's Constraints, the repo's own rules, and the patterns in the surrounding code, in the order `VSTACK/reference/coding-standards.md` gives under "Which rules win". When the repo's `CLAUDE.md` has a `vstack` section (written by `/vstack:setup`), point to its Standards and Leave alone lists, and add only what this change needs beyond them. Otherwise an `Explore` subagent on the `explorers` line collects the repo's rules from `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING` and the linter, formatter and type-checker configs, plus a few files near the change that show its conventions.
+- a Standards section: the spec's Constraints, the repo's own rules, and the patterns in the surrounding code, in the order `VSTACK/reference/coding-standards.md` gives under "Which rules win". When the repo's `CLAUDE.md` has a `vstack` section (written by `/vstack:setup`), point to its Standards and Leave alone lists, and add only what this change needs beyond them. Otherwise collect the repo's rules from `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING` and the linter, formatter and type-checker configs, plus a few files near the change that show its conventions: yourself when they're few, or with an `Explore` subagent on the `explorers` line when they aren't.
 - the checks: build, tests, lint, format, type-check (point to the `vstack` section's Commands table when it exists), and the spec's "Verify with", tested at the seams the spec's Testing decisions name.
 - the baseline: run each check once on the base commit, started alongside the first builders and never ahead of them. When the checks finish in about a minute, run them yourself before any builder commits. That isn't a gap. Otherwise use a worker on the `mechanical` line. Give it its own worktree (`isolation: "worktree"`, before any checkpoint) when builders share the checkout. The baseline includes the delivery path: stage one file you expect to touch and run the repo's commit hooks on it without committing, and run the linter and the unused-export check on the files in your ownership map. Record pass or fail per check. A check that already fails at the base is a known failure: it doesn't count against the run, and reviewers judge only new failures. If a broken check leaves no way to prove the done-when, that's a Question.
 - the worker roster: id, work item, role, model.

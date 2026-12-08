@@ -10,7 +10,8 @@ vstack bundles pstack at `VSTACK/pstack` and five Matt Pocock skills at `VSTACK/
 |---|---|
 | `<pstack>` | `VSTACK/pstack`, written `PSTACK` in vstack files |
 | Tell the user to type `/pstack:<name>` | pstack has no commands here. Name the vstack command from the next table, or run the skill yourself if your tier owns it. |
-| `pstack:poteto-agent`, `pstack:comment-sicko` | `vstack:poteto-agent`, `vstack:comment-sicko` |
+| `pstack:poteto-agent` | `vstack:poteto-agent` |
+| poteto-mode's "Before review → no-comments", and `comment-sicko` | Not used. A fixed no-comments rule is wrong for code with detailed docstrings. Comments match the surrounding code (standard 13 of `VSTACK/reference/coding-standards.md`), and the Minimalism lens flags ones that only restate the code. |
 | `setup-pstack` writes `~/.claude/rules/pstack-models.md` | `/vstack:setup` writes it, together with `vstack-models.md` |
 | `AskQuestion` / `AskUserQuestion` | Only tier 1 asks the user. Tier 2 writes a Question item in `RUN/COORDINATOR.md`. Tier 3 puts the question in its report. Tier 1 uses the widget only for `/vstack:setup`. Grilling, run questions, `[product]` reversals and the architecture pick go one decision per message, per `VSTACK/skills/decisions/SKILL.md`. |
 | `ketchup`'s reply shape | `VSTACK/skills/catchup/SKILL.md` wins: headline, deltas only, runs grouped by goal, phone-safe Markdown. |
@@ -43,7 +44,7 @@ These six also work on their own, with no run, and trigger from plain words. Eac
 |---|---|---|
 | `/vstack:decisions` | Walk through open decisions one per message, pick first | Kit's decisions, pstack's never-block-on-the-human |
 | `/vstack:swarm` | Scouts, cheap parallel workers, one strong lossless pass, optional spikes, as a Workflow | Kit's swarm, pstack's swarm framing |
-| `/vstack:simplify` | Delete concepts, state, indirection and work, keeping every contract | Kit's simplify, `coding-standards.md`, codebase-design's deletion test, no-comments |
+| `/vstack:simplify` | Delete concepts, state, indirection and work, keeping every contract | Kit's simplify, `coding-standards.md`, codebase-design's deletion test |
 | `/vstack:api-design` | Design or audit an API or module boundary with six lenses | Kit's api-design, Matt Pocock's codebase-design and design-it-twice |
 | `/vstack:first-principles` | Test a "can't" against the source and find a way under it | Kit's first-principles, pstack's attack-the-premise |
 | `/vstack:catchup` | (above) | Kit's catch-up, pstack's ketchup and recall |
@@ -64,8 +65,8 @@ A skill listed under a tier is run by that tier. A skill that spawns its own sub
 | Talking about module structure while grilling | `MATT/skills/codebase-design` terms: module, interface, depth, seam, adapter, leverage, locality |
 | The user wants the ask deepened | `sharpen` |
 | The user can't name the thing they want | `reframe` |
-| "How does X work", "where should this live" | `how`, through an explorer subagent |
-| "Why is X like this", "where did this number come from" | `why`, through an explorer subagent |
+| "How does X work", "where should this live" | `how`, yourself, or through an explorer subagent when the trace is wide |
+| "Why is X like this", "where did this number come from" | `why`, yourself, or through an explorer subagent when the trace is wide |
 | A plain explanation of a change or subsystem | `teach` |
 | The wake report, and any catch-up | `ketchup` voice in the shape of `VSTACK/skills/catchup/SKILL.md`, `bro` when asked to say it plainer |
 | Putting a run's Questions, a `[product]` reversal or a pick to the user | `VSTACK/skills/decisions/SKILL.md`, one decision per message |
