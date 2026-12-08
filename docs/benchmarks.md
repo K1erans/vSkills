@@ -222,6 +222,26 @@ This checks the 0.12.0 fast path on a fix it was built for. A pagination helper 
 - **Both breakers found the same real bug.** An error message for a huge negative number (`-10**5000`) failed while being built, because Python won't turn an int that long into text. So the message lost the argument's name. Both orchestrators fixed it themselves, with a test that failed first.
 - **Result:** a tie on quality. The fast path saved one worker and about 30 seconds, which is inside the timing error. 0.11.4 already scaled its process down for small work, so the fast path mostly writes that down as a rule. Both took about 3.5 minutes, close to a solo agent.
 
+## 2026-12-08 · jobq and pager · 0.14.0 vs 0.15.1
+
+This checks 0.15's "you choose who builds" rule, and the removal of comment-sicko, against 0.14.0. All four orchestrators ran on `claude-opus-5-5` at high effort and started at the same time. Workers ran on the 0.14.0 defaults: Opus 5.5 medium, with reviewers taking turns between Opus 5.5 medium and Sonnet 5.5 medium. Times run from arm setup to `final.md`, so each includes about a minute of launch. Tokens are summed over the orchestrator's and every worker's transcript.
+
+| | jobq 0.14.0 | jobq 0.15.1 | pager 0.14.0 | pager 0.15.1 |
+|---|---|---|---|---|
+| Wall clock | 13m13s | 8m25s | 3m19s | 3m04s |
+| Workers | 8: 3 builders, 3 reviewers, 1 fix worker, 1 other | 3 reviewers; the orchestrator built it | 1 breaker; the orchestrator built it | 1 breaker; the orchestrator built it |
+| Hidden acceptance tests | 21/21 | 21/21 | 7/7 | 7/7 |
+| Edge battery | 16/16 | 16/16 | 8/8 | 8/8 |
+| Own tests | 72 | 24 | 24 | 21 |
+| Diff | +1434 / -30 | +693 / -27 | +125 / -4 | +120 / -4 |
+| Cache write | 445k | 243k | 109k | 81k |
+| Cache read | 5.85M | 3.13M | 1.39M | 1.34M |
+| Output | 120k | 73k | 17k | 15k |
+
+- **jobq:** 0.15.1 built the queue itself, because "the code is tightly coupled, so a brief would have taken as long as the code". Then it split the review into three parts, run in parallel: the scheduler, the journal, and the spec and repo standards. Both arms got full scores. Their reviewers caught the same kinds of bugs: a bad last journal line ending in a newline, ids of 2^53 and above, and backoffs over Node's timer limit. 0.14.0's review also found a backlog scan that got quadratically slower and a stale `error(id)`. 0.15.1 never had them in the first place, because it built one state machine. 0.15.1 finished 36% sooner, used 3 workers instead of 8, and spent about 40 to 45% fewer tokens in each billing class. Its diff was half the size, with a third as many tests.
+- **pager:** a tie. Both arms took the fast path the same way, because 0.14.0 already let the orchestrator build a small fix itself. The time difference is inside the noise.
+- **Result:** no loss of quality, and a large saving on a medium task. This is n=1 per arm. Re-run jobq before trusting the size of the saving.
+
 ## What the benchmarks say so far
 
 - 0.11.1 never scored below the old protocol: equal or better on every hidden test and battery item, in 10 runs across 5 tasks in 3 languages (Node, Python and Go, one of them on a real codebase). The old protocol had 7 runs.
