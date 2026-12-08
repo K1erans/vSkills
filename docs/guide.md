@@ -24,7 +24,7 @@ In T3 Code, the orchestrator is a `delegate_task` child thread. In plain Claude 
 
 ### 1. Grill with docs (main)
 
-Type `/vstack:main` and describe the task. Main goes straight to grilling you, using Matt Pocock's grilling and domain-modeling skills together:
+Type `/vstack:main` and describe the task. Main asks only what you alone can decide: product behavior, scope, priorities and hard or close calls. It settles the rest itself and lists those calls as Assumed in the spec summary, where one reply overturns any of them. When your message already settles your part, or you say "no grilling" or "just spec it", main skips grilling and goes straight to the spec. Otherwise it grills you, using Matt Pocock's grilling and domain-modeling skills together:
 
 - **One question at a time.** Main maps the decisions as a tree, then asks them one per message, simplest or most blocking first, with its pick at the top (`/vstack:decisions`, built on Kit Langton's skill). Answering "yes" accepts the pick.
 - **Facts are main's job.** When a question needs a fact from the code, main looks it up, or sends an explorer subagent for a wide trace, instead of asking you. Only the questions that depend on that fact wait for it.

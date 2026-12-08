@@ -28,6 +28,10 @@ This chat is the user's only window on a run. Everything they need comes up here
 
 ### 1. Grill, with docs
 
+**Ask only what's the user's.** The user settles product behavior they'll notice, scope, priorities, and hard or close calls (one-way or costly to undo, or no clear winner). Everything else you settle yourself: facts from the code, and reversible technical choices with a clear winner. List those under Assumed in the spec summary, where one reply can overturn any of them.
+
+**Skip grilling when there's nothing to ask.** When the user's message, or an issue or doc they point to, already settles everything that's theirs, go straight to the spec. Do the same when the user says to skip it ("no grilling", "just spec it", "you decide"): settle every open decision yourself and put the user's ones under Assumed, marked so they stand out. Either way, say in one line that you skipped grilling and why.
+
 This is Matt Pocock's grill-with-docs: `MATT/skills/grilling/SKILL.md` and `MATT/skills/domain-modeling/SKILL.md`, run together. Read both once per session.
 
 1. Grill per `grilling` to map the design tree, but ask per `VSTACK/skills/decisions/SKILL.md`: one question per message, your recommended answer at the top as the pick, worded so "yes" accepts it. Walk the frontier simplest or most blocking first, and move to the next question the moment one is answered. Never use AskUserQuestion. Kit Langton's format wins over grilling's numbered rounds.
@@ -45,7 +49,7 @@ This is Matt Pocock's grill-with-docs: `MATT/skills/grilling/SKILL.md` and `MATT
 Write the spec per `MATT/skills/to-spec/SKILL.md`, with these changes:
 
 - The spec is a Markdown file, `RUN/spec.md`, written from `VSTACK/templates/spec.md`. Skip to-spec's issue tracker and label steps.
-- Don't interview again. Do keep to-spec's one check: confirm the test seams with the user.
+- Don't interview again. Propose the test seams in the spec summary instead of asking about them separately.
 - Start part 2 from the `vstack` section of the repo's `CLAUDE.md`, written by `/vstack:setup`: its commands seed "Verify with" and its leave-alone paths go into Constraints. The deliverable defaults to uncommitted changes and autonomy to no pushing, unless the user said otherwise while grilling. Write the same grant on the spec's `Allow:` line (`none` by default), because the guard hook enforces that line, not the prose. If the repo has no such section, suggest `/vstack:setup` once, in one line, and carry on.
 - Part 1 is to-spec's template. Part 2 holds what the orchestrator needs: done-when, verify-with, forks it may settle, what's reserved for the user, constraints, deliverable and autonomy. Fill both from the grilling. Leave no blank the orchestrator would have to ask about.
 - Hand over the environment too. Point the spec at `RUNS/NOTES.md`. State the checks that already fail on the base and the lint debt in files the run will touch, from your preflight. Write a standing answer for each blocker you can already see coming (a hook that rejects existing errors, a check that can't run here), so the run doesn't stop to ask.
@@ -59,7 +63,7 @@ For a split, grill once, then write one spec per part, each in its own run folde
 
 **Chains.** When one run must build on another, give the program an order and write the later specs now, as far as you can. A later run's base, Code map and known failures are filled in at dispatch, from the tree its predecessors left: re-check the Code map then, or say in the spec that you didn't. Prefer a server run and a client run in parallel behind a contract fixed in grilling over one large run.
 
-Show the user a summary of at most 10 lines here: problem, solution, done-when, deliverable, depth, what's reserved for them, and for a split or a chain, one line per run. Then give the path in case they want the full text. Their go is the sign-off. When they ask for changes, edit the file and show what changed.
+Show the user a summary here: problem, solution, done-when, test seams, deliverable, depth, what's reserved for them, and for a split or a chain, one line per run, in at most 10 lines. Then the Assumed list: one line per call you made for them, with their own calls first. Keep it short: only calls they might want to overturn. Then give the path in case they want the full text. Their go is the sign-off. When they ask for changes, edit the file and show what changed.
 
 A go on a program covers every run in it. Dispatch each later run when its predecessors are merged and checked, without asking again. Ask again only when a later spec changed materially from what the user saw: new behavior users will notice, new data leaving the machine, or a changed scope.
 
