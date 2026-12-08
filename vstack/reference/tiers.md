@@ -23,6 +23,9 @@ vstack bundles pstack at `VSTACK/pstack` and five Matt Pocock skills at `VSTACK/
 | pstack's planning or spec steps | The main session's spec (`RUN/spec.md`) is the plan. Don't re-plan what it settled. |
 | `principle-never-block-on-the-human` | Applies to reversible calls with a clear winner only. Hard calls (one-way or costly to undo) and close calls (no clear winner, or the deciding fact is the user's) always go to the user, tagged `[hard]` or `[close]`. Keep building what they don't block. |
 | `poteto-help`, `make-bot-ui` | Not used |
+| poteto-mode's Subagents section: `poteto-agent` for every spawn, its model list, the Fable exception, `run_in_background: true` by default | The orchestrate skill's Models and Build sections. Workers are `general-purpose` on the `vstack-models.md` lines, and `vstack:poteto-agent` only when a playbook step wants a poteto-style delegate. |
+| Copy a playbook's steps into the todolist tool (poteto-mode, and the adapter's `TodoWrite` row) | Tier 2 tracks the steps in `RUN/COORDINATOR.md`, and keeps a todo list only where the host shows it to someone. |
+| `/deslop`, `control-ui`, `control-cli` from `cursor-team-kit` | Not installed here. Skip them. The Minimalism lens and the real-artifact proof cover the same ground. |
 
 ## Manual skills
 
