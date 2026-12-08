@@ -1,6 +1,6 @@
 # Orchestration patterns
 
-The orchestrator picks a pattern for each work item, writes it in `contract.md`, and shows it in `RUN/COORDINATOR.md`. Patterns compose. Best of N can settle a fork before lanes fan out, each lane can run as builder + verifier, and a team of reviewers closes the run.
+The orchestrator picks how each work item is built and checked, writes it in `contract.md`, and shows it in `RUN/COORDINATOR.md`. These four patterns are the usual answers, not a menu: when the work fits none of them, describe what you'll do in one line instead. Patterns compose. Best of N can settle a fork before lanes fan out, each lane can run as builder + verifier, and a team of reviewers closes the run.
 
 ```
                +--> 1. builder + verifier: builder --> adversarial verifier ---+

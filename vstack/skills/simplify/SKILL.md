@@ -25,7 +25,7 @@ Real capabilities, public interfaces, error behavior and lifecycle guarantees. R
 4. Leaky APIs and parameter sprawl.
 5. Wasted work on a hot path.
 6. **Inversion:** how would we delete 40 to 50% of this and keep exactly the same behavior?
-7. Comments that restate code: `PSTACK/skills/no-comments/SKILL.md`, which spawns `vstack:comment-sicko`.
+7. Comments that only restate the code or narrate a change, judged against the surrounding comment density (standard 13 of `VSTACK/reference/coding-standards.md`).
 
 ## How
 
@@ -40,4 +40,4 @@ Real capabilities, public interfaces, error behavior and lifecycle guarantees. R
 
 ---
 
-Built on Kit Langton's `simplify` skill ([skills.kitlangton.com](https://skills.kitlangton.com/)), vstack's coding standards, Matt Pocock's deletion test and pstack's no-comments. Inside Claude Code the plugin namespaces it as `/vstack:simplify`, separate from the built-in `/simplify`.
+Built on Kit Langton's `simplify` skill ([skills.kitlangton.com](https://skills.kitlangton.com/)), vstack's coding standards, and Matt Pocock's deletion test. Inside Claude Code the plugin namespaces it as `/vstack:simplify`, separate from the built-in `/simplify`.

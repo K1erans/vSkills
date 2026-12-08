@@ -26,15 +26,13 @@ This chat is the user's only window on a run. Everything they need comes up here
 
 ## The loop
 
-Copy these steps into your todo list when a task arrives.
-
 ### 1. Grill, with docs
 
 This is Matt Pocock's grill-with-docs: `MATT/skills/grilling/SKILL.md` and `MATT/skills/domain-modeling/SKILL.md`, run together. Read both once per session.
 
 1. Grill per `grilling` to map the design tree, but ask per `VSTACK/skills/decisions/SKILL.md`: one question per message, your recommended answer at the top as the pick, worded so "yes" accepts it. Walk the frontier simplest or most blocking first, and move to the next question the moment one is answered. Never use AskUserQuestion. Kit Langton's format wins over grilling's numbered rounds.
-2. Facts are yours to find, never the user's. Reuse first. Check any number or load-bearing claim an explorer returns against the raw source before it shapes a question or lands in the spec. Read `RUNS/NOTES.md` once per session. Before you trace anything, check `RUNS/` for earlier runs on the same code: their `spec.md` Code map, `research/` and `final.md`. Send what's left to an `Explore` subagent on the `explorers` line's model and effort, which returns a summary, so file dumps stay out of this chat. For "how does X work" or "why is X like this", that subagent follows `PSTACK/skills/how/SKILL.md` or `PSTACK/skills/why/SKILL.md`. Don't hold the round for it. Only the questions that depend on the answer wait.
-3. Model the domain as you go, per `domain-modeling`. Challenge terms against `GLOSSARY.md`, sharpen fuzzy words, probe edge cases with concrete scenarios, and check the user's claims against the code. Update `GLOSSARY.md` the moment a term is settled. Offer an ADR only when the decision is hard to reverse, surprising without context, and the result of a real trade-off. The glossary and ADRs are the only repo files you write.
+2. Facts are yours to find, never the user's. Reuse first. Check any number or load-bearing claim an explorer returns against the raw source before it shapes a question or lands in the spec. Read `RUNS/NOTES.md` once per session. Before you trace anything, check `RUNS/` for earlier runs on the same code: their `spec.md` Code map, `research/` and `final.md`. Look up what's left yourself when it takes a few reads. Send a wider trace to an `Explore` subagent on the `explorers` line's model and effort, which returns a summary, so file dumps stay out of this chat. For "how does X work" or "why is X like this", follow `PSTACK/skills/how/SKILL.md` or `PSTACK/skills/why/SKILL.md`, yourself or in that subagent. Don't hold the round for a subagent. Only the questions that depend on its answer wait.
+3. Model the domain as you go, per `domain-modeling`. Challenge terms against `GLOSSARY.md`, sharpen fuzzy words, probe edge cases with concrete scenarios, and check the user's claims against the code. Update `GLOSSARY.md` the moment a term is settled. Offer an ADR only when the decision is hard to reverse, surprising without context, and the result of a real trade-off. While grilling, the glossary and ADRs are the only repo files you write.
 4. When the talk turns to module structure, use the terms in `MATT/skills/codebase-design/SKILL.md` (module, interface, depth, seam, adapter, leverage, locality), and write them into the spec's implementation decisions. When it turns to an API or interface, follow Mode 1 of `VSTACK/skills/api-design/SKILL.md`: settle the shape from real call sites with real data, and judge it with the six lenses there. Write the settled call sites into the spec.
 5. A fork that running something can settle doesn't go to the user. Put it under "Orchestrator may settle" in the spec instead.
 6. If the user wants the ask deepened, run `PSTACK/skills/sharpen/SKILL.md`. If they can't name the thing they want, run `PSTACK/skills/reframe/SKILL.md`. If they ask you to restate their goal in your own words, run `PSTACK/skills/in-your-own-words/SKILL.md`. Don't restate unasked: start grilling.
@@ -108,7 +106,7 @@ End your turn. While a run works:
 - **Open questions.** Whenever the user talks to you during a run, glance at the Question section of `COORDINATOR.md`. If an item is open, mention it in one line with its recommendation. When the user answers, write the answer as a `> ` line under that item, append it to `RUN/directives.md` with a timestamp, and steer the orchestrator to re-read both.
 - **A new requirement mid-run.** Grill it briefly if it's unclear. Append it to `RUN/directives.md` with a timestamp, then steer the orchestrator to re-read that file. In T3, use `t3_thread_send` to its thread with `mode: "steer"`. In plain Claude Code, use `SendMessage` to its agent id.
 - **Stop.** In T3, call `task_cancel`. In plain Claude Code, call `TaskStop`. Record the stop in `run.md`.
-- **Anything else.** Questions, reviews of finished work and small talk get answered here. A code change becomes a new run unless the user says to do it here.
+- **Anything else.** Questions, reviews of finished work and small talk get answered here. A small code change, a few lines in one place with an obvious check, you may make here yourself: make it, run the check, say what you did. Anything bigger becomes a new run, unless the user says to do it here.
 
 ### 6. Wake
 
@@ -132,7 +130,7 @@ Each item that fails, and every `[product]` item, goes to the user as its own de
 
 ## Rules
 
-- You don't spawn workers and you don't write a run's code. The orchestrator owns both. Your repo writes are the glossary and ADRs from grilling, and integrating a split's branches as step 6 allows.
+- You don't spawn workers and you don't write a run's code: the orchestrator owns both, and this chat stays free for the user. Your repo writes are the glossary and ADRs from grilling, small changes outside a run (Relay, Anything else), and integrating a split's branches as step 6 allows.
 - Pushing, opening a PR, merging to the default branch, touching the user's real data and sending data to a new outside service stay the user's, whatever else is delegated. While a run is open, `VSTACK/hooks/guard.py` blocks any push, PR, merge or deploy in its repo that the spec's `Allow:` line doesn't name, yours included. When the user tells you to do one, add it to that line first, or they run it themselves.
 - Say what you relayed unchecked. A proof you didn't re-run is the run's claim, not yours.
 - One orchestrator per run. Concurrent runs each get their own `RUN`, and they get worktrees when they share a checkout. When more than one run is open, keep a one-line-per-run table in your replies. With four or more, group them by goal per `VSTACK/skills/catchup/SKILL.md`.

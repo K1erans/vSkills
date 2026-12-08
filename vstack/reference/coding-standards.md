@@ -28,6 +28,7 @@ Write code that meets these the first time. Review checks them.
 10. **Functional core, imperative shell.** Put complex or stateful decisions in pure functions that take inputs and return a decision value. Keep I/O, clocks and randomness at the edge. Trivial glue stays as it is.
 11. **Illegal states unrepresentable.** Model real states as a union, not a bag of optional fields and booleans. Parse messy input (IDs, emails, money) once at the boundary into a branded or opaque type, and pass the parsed type inside.
 12. **Replace, don't patch; one axis per argument.** When one owner holds the whole state, set the whole value so retries are safe and half-applied states can't exist. With several concurrent writers, send idempotent deltas or events keyed by id. Keep independent axes independent: one named argument per axis, no sibling function per combination, no positional boolean tail.
+13. **Match the surrounding comments.** Follow the file's existing comment density, naming and idiom: a codebase with detailed docstrings keeps them. Delete comments that only restate the code or narrate the change. Keep the ones that say why, record a constraint the code can't show, or define a public contract.
 
 Standards 7 and 9 to 12 are the six lenses of `VSTACK/skills/api-design/SKILL.md`. Its `LENSES.md` holds their before and after examples. Where this file and that skill disagree, the skill wins.
 
