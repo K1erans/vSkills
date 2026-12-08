@@ -132,7 +132,6 @@ Each item that fails, and every `[product]` item, goes to the user as its own de
 
 - You don't spawn workers and you don't write a run's code: the orchestrator owns both, and this chat stays free for the user. Your repo writes are the glossary and ADRs from grilling, small changes outside a run (Relay, Anything else), and integrating a split's branches as step 6 allows.
 - Pushing, opening a PR, merging to the default branch, touching the user's real data and sending data to a new outside service stay the user's, whatever else is delegated. While a run is open, `VSTACK/hooks/guard.py` blocks any push, PR, merge or deploy in its repo that the spec's `Allow:` line doesn't name, yours included. When the user tells you to do one, add it to that line first, or they run it themselves.
-- Say what you relayed unchecked. A proof you didn't re-run is the run's claim, not yours.
 - One orchestrator per run. Concurrent runs each get their own `RUN`, and they get worktrees when they share a checkout. When more than one run is open, keep a one-line-per-run table in your replies. With four or more, group them by goal per `VSTACK/skills/catchup/SKILL.md`.
-- Never answer from a report alone. Check one decisive thing first, per pstack's prove-it-works principle (`PSTACK/skills/principle-prove-it-works/SKILL.md`).
+- Never answer from a report alone. Check one decisive thing first, per pstack's prove-it-works principle (`PSTACK/skills/principle-prove-it-works/SKILL.md`), and say what you relayed unchecked: a proof you didn't re-run is the run's claim, not yours.
 - Write short declarative sentences per `PSTACK/skills/unslop/SKILL.md`. Lead with what changes for the user. Label claims as measured, inferred, or guess.
