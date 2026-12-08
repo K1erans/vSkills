@@ -242,8 +242,29 @@ This checks 0.15's "you choose who builds" rule, and the removal of comment-sick
 - **pager:** a tie. Both arms took the fast path the same way, because 0.14.0 already let the orchestrator build a small fix itself. The time difference is inside the noise.
 - **Result:** no loss of quality, and a large saving on a medium task. This is n=1 per arm. Re-run jobq before trusting the size of the saving.
 
+## 2026-12-08 · Round two: jobq replicate and invstore · 0.14.0 vs 0.15.1
+
+The setup is the same as the round above: four orchestrators on `claude-opus-5-5` at high effort, started together, with times from arm setup to `final.md`.
+
+| | jobq 0.14.0 | jobq 0.15.1 | invstore 0.14.0 | invstore 0.15.1 |
+|---|---|---|---|---|
+| Wall clock | 9m51s | 7m04s | 6m23s | 5m31s |
+| Workers | 7: 3 builders, 3 reviewers, 1 fix worker | 3 reviewers; the orchestrator built it | 4: hard builder, README builder, breaker, reader | 2: breaker and reader; the orchestrator built it |
+| Hidden acceptance tests | 21/21 | 21/21 | 22/22 | 22/22 |
+| Edge battery | 16/16 | 16/16 | 16/16 | 16/16 |
+| Own tests | 45 | 29 | 60 | 47 |
+| Diff | +952 / -25 | +891 / -30 | +936 / -20 | +712 / -21 |
+| Cache write | 372k | 213k | 249k | 165k |
+| Cache read | 4.85M | 3.35M | 3.04M | 2.22M |
+| Output | 101k | 66k | 60k | 43k |
+
+- **jobq:** the round-one pattern held. 0.15.1 built the queue itself, then ran three reviewers in parallel. All three caught the same bug: a failed journal write on job end stalled the queue. That bug was fixed in 0.15.1. In 0.14.0 it was left as a gap: `onIdle()` never resolves after such a write. The battery doesn't score this case.
+- **invstore:** both arms found the same huge-TTL `OverflowError` and fixed it. 0.15.1 built the single-file module itself instead of briefing a hard builder.
+- **Across both rounds:** all four 0.15.1 arms matched their 0.14.0 pair on every hidden test and battery item. On the three medium arms, 0.15.1 was 14 to 36% faster and used 28 to 39% fewer output tokens, 34 to 45% fewer cache writes, and half or fewer of the workers. Pager, a small fix, was already built by the orchestrator in 0.14.0, so it tied.
+
 ## What the benchmarks say so far
 
+- **0.15 (the orchestrator chooses who builds):** in 4 head-to-head pairs on 3 tasks (jobq twice, invstore, pager), it never scored below 0.14.0. On medium tasks it ran 14 to 36% faster for roughly a third less token spend, because the orchestrator built tightly coupled code itself and kept the review. Small fixes tie, because the 0.12 fast path already let the orchestrator build them.
 - 0.11.1 never scored below the old protocol: equal or better on every hidden test and battery item, in 10 runs across 5 tasks in 3 languages (Node, Python and Go, one of them on a real codebase). The old protocol had 7 runs.
 - It used a third to a half of the workers. Its wall clock was faster in every head-to-head pair: about 2.4 times on splitter, about 1.1 times on tasklog, and between 1.2 and 4.6 times on jobq, about 1.9 times on invstore and about 1.5 times on jrepglob. The old protocol's cost grows with risk, because it adds verifiers, adversaries and mutation passes. 0.11.1's cost stays nearly flat.
 - **Three tiers versus one agent:** on a fully specified task, a solo agent on the same model matches every scored test and finishes 2 to 3 times sooner. The breakers' extra depth shows up only on edges the spec implies but doesn't test: cronx's gap start times and year-9999 run, and jrepglob's quadratic case. Use three tiers when being wrong on an unspecified edge costs more than the extra 7 minutes. A one-file change with clear tests is faster solo.
