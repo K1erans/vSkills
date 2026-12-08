@@ -229,7 +229,7 @@ This checks 0.15's "you choose who builds" rule, and the removal of comment-sick
 | | jobq 0.14.0 | jobq 0.15.1 | pager 0.14.0 | pager 0.15.1 |
 |---|---|---|---|---|
 | Wall clock | 13m13s | 8m25s | 3m19s | 3m04s |
-| Workers | 8: 3 builders, 3 reviewers, 1 fix worker, 1 other | 3 reviewers; the orchestrator built it | 1 breaker; the orchestrator built it | 1 breaker; the orchestrator built it |
+| Workers | 8: 3 builders, 3 reviewers, 2 fix workers | 3 reviewers; the orchestrator built it | 1 breaker; the orchestrator built it | 1 breaker; the orchestrator built it |
 | Hidden acceptance tests | 21/21 | 21/21 | 7/7 | 7/7 |
 | Edge battery | 16/16 | 16/16 | 8/8 | 8/8 |
 | Own tests | 72 | 24 | 24 | 21 |
