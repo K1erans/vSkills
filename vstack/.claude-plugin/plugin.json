@@ -1,6 +1,6 @@
 {
   "name": "vstack",
-  "version": "0.15.1",
+  "version": "0.15.2",
   "description": "Three-tier development mode. The main session grills you with docs and writes a spec. An orchestrator runs it with four patterns (builder + verifier, lanes, best of N, team of reviewers), and brings every question and result back to the main thread. Ships six standalone skills built on Kit Langton's (catchup, decisions, swarm, simplify, api-design, first-principles), which win over the bundled libraries. Bundles pstack (Lauren Tan, MIT) and five Matt Pocock skills (MIT) as libraries.",
   "author": {
     "name": "K1erans"
