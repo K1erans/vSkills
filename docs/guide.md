@@ -42,7 +42,7 @@ Main writes the spec as a Markdown file, `RUN/spec.md`, using Matt Pocock's to-s
 
 **Parallel runs.** When the work splits into parts that share no files, no interfaces one part defines for another, and no order, main writes one spec per part. Each part gets its own orchestrator in its own worktree, and all of them start at once. Each run delivers commits on its own `vstack/<run-id>` branch. When every run is done, main merges the branches and runs every spec's checks. If that's clean, it delivers what you asked for. Otherwise it starts one integration run. Tangled work stays one run and gets lanes inside it.
 
-Main shows you a summary of up to 10 lines, with one line per run for a split. Your go is the sign-off. When you ask for changes, main edits the file and shows you what changed.
+Main shows you a summary of one line per field, with one line per run for a split. Your go is the sign-off. When you ask for changes, main edits the file and shows you what changed.
 
 ### 3. Dispatch and compact (main)
 
@@ -157,7 +157,7 @@ You never have to open these. Main relays what you need.
 - **`/vstack:explain`** answers "how does X work" (pstack's how), "why is X like this" (why), or "help me understand X" (teach). It is read-only and starts no run.
 - **`/vstack:catchup`** covers open runs and this chat by default, or your recent work on a topic. Kit Langton's catch-up shape (headline, deltas only, runs grouped by goal, phone-safe) with pstack's ketchup and recall underneath. It ends with everything waiting on you.
 - **`/vstack:decisions`, `/vstack:swarm`, `/vstack:simplify`, `/vstack:api-design`, `/vstack:first-principles`** are built on Kit Langton's skills and work without a run. The tiers use them too: main asks through decisions, `/vstack:architecture` audits through api-design and swarm, the orchestrator handles a `BLOCKED` limit through first-principles, and the review's minimalism lens is simplify. Kit's version wins wherever it and a bundled skill disagree.
-- **`/vstack:ketchup-video`** gives the same catch-up as a short subtitled video of slides, built with SVG, `rsvg-convert` and `ffmpeg`. It saves to `C:\Users\krkea\Videos\<Project>\`.
+- **`/vstack:ketchup-video`** gives the same catch-up as a short subtitled video of slides, built with SVG, `rsvg-convert` and `ffmpeg`. It saves to `<Project>/` in your videos folder: `~/Movies` on macOS, `~/Videos` on Linux, the Windows `Videos` folder in WSL, or the folder a `videos:` line in `~/.claude/rules/vstack-prefs.md` names.
 - **`/vstack:learn`** turns lessons from a run or chat into fixes, and asks for your approval before it edits anything. Tier mistakes become edits to vstack. Repeated agent mistakes in a repo become guards there, run as a vstack run (pstack's correct). Your working preferences go to `~/.claude/rules/vstack-prefs.md`.
 - **`/vstack:setup`** does everything in one pass, with one question round:
   1. **Models.** It asks your budget, orchestrator model and worker model, with "keep current" offered first. It writes `~/.claude/rules/vstack-models.md` (tier models) and `~/.claude/rules/pstack-models.md` (pstack panels) together, and keeps your own comment lines.

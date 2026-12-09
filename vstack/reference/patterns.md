@@ -29,7 +29,7 @@ Builders work test-first, and the team of reviewers checks everything at the end
 
 ## 2. Split into lanes
 
-Cut as many lanes as the work allows. A file that two lanes touch is not a reason to queue one of them behind the other.
+Cut lanes where running them in parallel pays for the extra briefs and results to judge (the orchestrate skill's Splits inside a run). A file that two lanes touch is not a reason to queue one of them behind the other.
 
 1. Give every writable file one owner in `contract.md`, per the separate-before-serializing-shared-state principle. Shared types and interfaces go in the contract before any lane starts.
 2. **Checkout lanes.** Lanes whose files don't overlap share the checkout.

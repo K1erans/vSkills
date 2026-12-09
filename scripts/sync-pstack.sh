@@ -21,9 +21,8 @@ rm -rf "$dest"
 cp -a "$tmp/src/harness/pstack/claude-code" "$dest"
 printf 'cursor/plugins %s harness/pstack/claude-code\n' "$(git -C "$tmp/src" rev-parse HEAD)" > "$dest/UPSTREAM"
 
-# comment-sicko is a pure persona with no paths, so vstack ships an unchanged copy.
-# poteto-agent is not copied: vstack/agents/poteto-agent.md is a hand-written wrapper.
-cp "$dest/agents/comment-sicko.md" "$root/vstack/agents/comment-sicko.md"
+# No agent is copied: vstack/agents/poteto-agent.md is a hand-written wrapper, and
+# vstack doesn't use comment-sicko (vstack/reference/tiers.md, Adapter overrides).
 
 echo "before:  $before"
 echo "after:   $(cat "$dest/UPSTREAM")"

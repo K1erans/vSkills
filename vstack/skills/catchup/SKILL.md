@@ -23,7 +23,7 @@ Take the scope from the user's words. With none, cover open runs if there are an
 
 - **Three-second orientation.** Lead with one bold headline and a short italic window or count joined by `·` (`**Search rebuild is on track** · *2 runs, nothing stuck*`). Then the single biggest win or blocker in one or two plain sentences.
 - **Group by theme, never worker by worker.** With 4 or more runs, lanes, PRs or workers in flight, group them into 2 or 3 plain-English goals with counts (`Speed (3)`, `Fixes (2)`). With 2 or 3 runs, a one-line-per-run table is fine.
-- **Status in 60 to 120 words,** at most 3 to 5 one-line bullets. The "Waiting on you" list comes after and isn't counted.
+- **Status that reads at a glance.** A few one-line bullets, each a change the user would act on or want to know. The "Waiting on you" list comes after and is never shortened to fit.
 - **Deltas only.** Say what changed since the user's last check-in. Collapse what didn't into one italic line (*4 other items unchanged*).
 - **No internal exhaust.** Leave out run ids, worker ids, branch names, hashes, model labels, `file:line` paths and symbol names. Keep them to hand for when the user drills in. An open Question's run id and Q id are the exception, because the answer has to land on it.
 - **0 or 1 inline code token per bullet,** preferably none.
