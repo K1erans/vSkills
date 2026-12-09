@@ -22,6 +22,7 @@ vstack bundles pstack at `VSTACK/pstack` and five Matt Pocock skills at `VSTACK/
 | to-spec's issue tracker, `ready-for-agent` label, `/setup-matt-pocock-skills` | Drop them. The spec is the Markdown file `RUN/spec.md`. |
 | pstack's planning or spec steps | The main session's spec (`RUN/spec.md`) is the plan. Don't re-plan what it settled. |
 | `principle-never-block-on-the-human` | Applies to reversible calls with a clear winner only. Hard calls (one-way or costly to undo) and close calls (no clear winner, or the deciding fact is the user's) always go to the user, tagged `[hard]` or `[close]`. Keep building what they don't block. |
+| poteto-mode's Autonomy: "Use any MCP tool", and external actions (team chat, ticket updates, kicking off evals) proceed without asking | Only what the spec's Autonomy line grants. Anything outward-facing (a message, a ticket update, a job on an outside service) is the user's: raise it as a Question. Reading through an MCP tool is fine. |
 | `poteto-help`, `make-bot-ui` | Not used |
 | poteto-mode's Subagents section: `poteto-agent` for every spawn, its model list, the Fable exception, `run_in_background: true` by default | The orchestrate skill's Models and Build sections. Workers are `general-purpose` on the `vstack-models.md` lines, and `vstack:poteto-agent` only when a playbook step wants a poteto-style delegate. |
 | Copy a playbook's steps into the todolist tool (poteto-mode, and the adapter's `TodoWrite` row) | Tier 2 tracks the steps in `RUN/COORDINATOR.md`, and keeps a todo list only where the host shows it to someone. |
@@ -29,7 +30,7 @@ vstack bundles pstack at `VSTACK/pstack` and five Matt Pocock skills at `VSTACK/
 
 ## Manual skills
 
-The user types these. There are no others.
+The user types these, or one of the six in the second table. There are no others.
 
 | Command | What it does | pstack inside |
 |---|---|---|
@@ -83,7 +84,7 @@ How poteto-mode is used: the orchestrator is the agent that "receives `/poteto-m
 | When | Read and follow |
 |---|---|
 | Every run | `poteto-mode`, its Principles index, and the playbook that fits (`poteto-mode/playbooks/`) |
-| Picking how to dispatch workers | `VSTACK/reference/patterns.md`: builder + verifier, split into lanes, best of N, team of reviewers. It uses `VSTACK/skills/swarm`, `VSTACK/skills/simplify`, `interrogate`, `blast-radius` and `no-comments`. |
+| Picking how to dispatch workers | `VSTACK/reference/patterns.md`: builder + verifier, split into lanes, best of N, team of reviewers. It uses `VSTACK/skills/swarm`, `VSTACK/skills/simplify`, `interrogate` and `blast-radius`. |
 | Large, cross-cutting or unattended work | `figure-it-out` |
 | Types and module shape before fan-out | `architect`, in `MATT/skills/codebase-design` terms. Use its design-it-twice pattern when the interface is contested. |
 | A fork that changes the contract | `poteto-mode/playbooks/prototype.md`, or best of N |

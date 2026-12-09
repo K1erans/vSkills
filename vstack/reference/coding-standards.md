@@ -45,7 +45,7 @@ The team of reviewers' standards lens applies this section to the diff. The revi
 
 ### Baseline
 
-> Audit the diff's code quality. Rethink how the change is structured to meaningfully improve quality without changing behavior. Improve abstractions and modularity, reduce spaghetti, improve succinctness and legibility. Be ambitious: if restructuring part of the codebase gives a clearly better implementation, propose it. Be thorough and rigorous. Measure twice, cut once.
+> Audit the diff's code quality. Rethink how the change is structured to meaningfully improve quality without changing behavior. Improve abstractions and modularity, reduce spaghetti, improve succinctness and legibility. Be ambitious: if restructuring part of the codebase gives a clearly better implementation, propose it.
 
 ### Ask of every meaningful change
 
