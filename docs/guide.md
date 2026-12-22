@@ -1,10 +1,10 @@
 # vstack guide
 
-This guide explains how a vstack run works from your first message to the result, which skill does what, and where to change things.
+This guide explains how vstack works from your first message to the result, which skill does what, and where to change things.
 
 ![vstack run flow](vstack-flow.png)
 
-The same run step by step, from `/vstack:setup` to the result:
+Both charts show a run. A small fix skips most of it (see [step 2](#2-build-it-or-write-a-spec-main)). The same run step by step, from `/vstack:setup` to the result:
 
 ![vstack start to end](end-to-end-flow.png)
 
@@ -14,9 +14,9 @@ The interactive version is [`end-to-end-flow.html`](end-to-end-flow.html).
 
 | Tier | Who | Model | Job |
 |---|---|---|---|
-| 1 | Main thread (`/vstack:main`) | Opus 5.5 high | Holds the original context. Grills you, writes the spec, relays questions, checks the result. It's your only window on a run. |
+| 1 | Main thread (`/vstack:main`) | Opus 5.5 high | Holds the original context. Grills you, then builds a small fix itself or writes the spec for a run, relays questions, checks the result. It's your only window on a run. |
 | 2 | Orchestrator, one per run | Opus 5.5 high | Owns the run from the spec onward. Writes the contract, dispatches workers, judges their work, delivers. |
-| 3 | Workers | Opus 5.5 medium for builders (hard and routine), explorers and mechanical work. Review teams mix Opus 5.5 medium and Sonnet 5.5 medium | Build, verify and review. They report to the orchestrator only. |
+| 3 | Workers | Up to Opus 5.5 medium, with lower effort for routine jobs. Review teams mix Opus 5.5 medium and Sonnet 5.5 medium | Build, verify and review. They report to the orchestrator only. |
 
 In T3 Code, the orchestrator is a `delegate_task` child thread. In plain Claude Code, it is the `vstack:orchestrator` background subagent. Workers are native `Agent` subagents under the orchestrator.
 
@@ -24,18 +24,20 @@ In T3 Code, the orchestrator is a `delegate_task` child thread. In plain Claude 
 
 ### 1. Grill with docs (main)
 
-Type `/vstack:main` and describe the task. Main asks only what you alone can decide: product behavior, scope, priorities and hard or close calls. It settles the rest itself and lists those calls as Assumed in the spec summary, where one reply overturns any of them. When your message already settles your part, or you say "no grilling" or "just spec it", main skips grilling and goes straight to the spec. Otherwise it grills you, using Matt Pocock's grilling and domain-modeling skills together:
+Type `/vstack:main` and describe the task. Main asks only what you alone can decide: product behavior, scope, priorities and hard or close calls. It settles the rest itself and lists those calls as Assumed in the spec summary, where one reply overturns any of them. When your message already settles your part, or you say "no grilling" or "just spec it", main skips grilling and goes straight to step 2. Otherwise it grills you, using Matt Pocock's grilling and domain-modeling skills together:
 
 - **One question at a time.** Main maps the decisions as a tree, then asks them one per message, simplest or most blocking first, with its pick at the top (`/vstack:decisions`, built on Kit Langton's skill). Answering "yes" accepts the pick.
 - **Facts are main's job.** When a question needs a fact from the code, main looks it up, or sends an explorer subagent for a wide trace, instead of asking you. Only the questions that depend on that fact wait for it.
-- **Docs as you go.** Main checks your terms against `GLOSSARY.md` and updates it the moment a term settles. It offers an ADR only for a decision that is hard to reverse, surprising without context, and the result of a real trade-off. The glossary and ADRs are the only repo files main writes.
+- **Docs as you go.** Main checks your terms against `GLOSSARY.md` and updates it the moment a term settles. It offers an ADR only for a decision that is hard to reverse, surprising without context, and the result of a real trade-off. While grilling, the glossary and ADRs are the only repo files main writes.
 - **Forks main leaves alone.** A fork that running something can settle goes to the orchestrator, not to you.
 
 Grilling ends when no question is left open and you agree you share an understanding. Main runs these pstack skills only when you ask: in-your-own-words to restate your goal, sharpen to deepen the ask, and reframe when you can't name what you want.
 
-### 2. Spec (main)
+### 2. Build it, or write a spec (main)
 
-Main writes the spec as a Markdown file, `RUN/spec.md`, using Matt Pocock's to-spec. It confirms the test seams with you first. The spec has two parts:
+Main decides who builds and tells you in one line. A small fix (one area, under about 100 changed lines of logic, nothing risky such as outside input, money, auth, stored data or concurrency) it builds itself: test-first, then one fresh reviewer tries to break it, then it runs the checks and answers. There's no spec file, run folder or orchestrator, and the steps below don't apply. Ask for a run if you'd rather keep the chat free. Ask main to build it here if you want no run for something bigger.
+
+For anything else, main writes the spec as a Markdown file, `RUN/spec.md`, using Matt Pocock's to-spec. It confirms the test seams with you first. The spec has two parts:
 
 - **Part 1, to-spec's template:** problem, solution, user stories, implementation decisions, testing decisions, out of scope.
 - **Part 2, for the orchestrator:** done when, verify with, forks it may settle, optional patterns, what's reserved for you, constraints, deliverable, and what it may do on its own (push, open a PR). It also hands over what grilling learned. A code map lists the files and entry points main's explorers found. The explorers' full summaries are saved in `research/`, and earlier runs on the same code are listed, so nothing gets traced twice.
@@ -76,13 +78,13 @@ Technical choices the spec leaves open are the orchestrator's: code structure, n
 
 ### 6. Review, fix, prove (orchestrator)
 
-Builders work test-first, so a slice is done when its own tests pass, and the work built on it starts straight away. Only a risky foundation, such as shared types or the data model, gets an early verifier, and that verifier doesn't hold anything up. When every work item is done, a review checks the integrated result while the orchestrator runs the checks itself. The orchestrator sizes the review to the change. A small, test-pinned fix takes the fast path: one builder and one breaker, with a contract of a few lines and no lanes or explorers. Anything bigger, or anything that touches input parsing, money, auth, persisted data or concurrency, gets at least two reviewers in parallel. A breaker runs the real thing with hostile input, and a reader checks the spec and the repo rules. When the change has two parts that can fail independently, each part gets its own breaker. A wide or risky change gets a full team. It keeps only findings proven with a failing run or a quoted line, and batches them into as few fix workers as it can.
+Builders work test-first, so a slice is done when its own tests pass, and the work built on it starts straight away. Only a risky foundation, such as shared types or the data model, gets an early verifier, and that verifier doesn't hold anything up. When every work item is done, a review checks the integrated result while the orchestrator runs the checks itself. The orchestrator sizes the review to the change and picks what each reviewer looks for. A small fix that main sent anyway takes the fast path: a contract of a few lines, then one breaker. Beyond that, the default is two reviewers in parallel. A breaker runs the real thing with hostile input, and a reader checks the spec and the repo rules. The orchestrator can swap one for a better fit, such as a check of what else a refactor could break, and says why in the contract. When the change has two parts that can fail independently, each part gets its own breaker. A wide or risky change gets more reviewers. It keeps only findings proven with a failing run or a quoted line, and batches them into as few fix workers as it can.
 
 How much process a run gets is the orchestrator's call. A few things are fixed: a fresh reviewer who didn't write the code reads the final diff, every claimed check was actually run, and the spec's "verify with" runs against the real thing. Verifiers per slice, review size, fix batching, when the baseline runs, and time limits on stuck steps are judged per run and listed in the report. Then it runs the spec's "verify with" against the real thing and delivers what the spec names, within the autonomy you granted.
 
 ### 7. Result (main)
 
-The orchestrator returns `DONE`, or `FAILED` with evidence. On `DONE`, main re-runs one decisive check itself, such as the tests, the diff or the PR checks, before it answers. Then it tells you what changed, the proof, the decisions made for you, and anything still open. If its check fails, it says so and starts a fix run.
+The orchestrator returns `DONE`, or `FAILED` with evidence. On `DONE`, main re-runs one decisive check itself, such as the tests, the diff or the PR checks, before it answers. Then it tells you what changed, the proof, the decisions made for you, and anything still open. If its check fails, it says so, then makes a small fix itself or starts a fix run.
 
 While a run works, you can talk to main about anything. "How's it going?" gets an answer from the run's ledger. A new requirement goes to the orchestrator as a directive.
 
@@ -119,7 +121,7 @@ The orchestrator picks a pattern for each work item. Patterns combine, and every
 | 1. Builder + verifier | A risky foundation others build on: shared types, the data model, concurrency, security. Everything else is built test-first and left to the end review. | A fresh verifier sees only the diff, the contract and the done-when, and tries to break the change. Big, risky diffs can get pstack's interrogate panel instead. |
 | 2. Split into lanes | The work splits into parts, even when some parts touch the same file | Parallel builders. Lanes with separate files share the checkout. Lanes that share a file each get a worktree, and the orchestrator merges them in a set order. |
 | 3. Best of N | One hard piece with an objective check: a flaky fix, a perf target, a tricky parser | N builders get the same brief in separate worktrees. The check picks the winner, and the rest are discarded. |
-| 4. Team of reviewers | Every run, after integration, sized to the change | Lenses: correctness, contract fit, blast radius, standards, minimalism, plus security or performance when relevant. A small fix can get one reviewer covering the lenses it can fail on. |
+| 4. Team of reviewers | Every run, after integration, sized to the change | Lenses: correctness, contract fit, blast radius, standards, minimalism, plus security or performance when relevant. The default is a breaker and a reader. A small fix can get one reviewer covering the lenses it can fail on. |
 
 ## Coding standards
 
@@ -153,12 +155,12 @@ You never have to open these. Main relays what you need.
 
 ## The other commands
 
-- **`/vstack:architecture`** looks for places where the codebase's structure causes friction: shallow modules, leaky seams, code that's hard to test. It runs Matt Pocock's improve-codebase-architecture: hot spots from git history, then a visual report of opportunities shown in the thread, each with a before and after. You pick one, it grills you through it using codebase-design's terms (module, interface, depth, seam, adapter, leverage, locality), then it carries on as `/vstack:main`: spec, your go, a run.
+- **`/vstack:architecture`** looks for places where the codebase's structure causes friction: shallow modules, leaky seams, code that's hard to test. It runs Matt Pocock's improve-codebase-architecture: hot spots from git history, then a visual report of opportunities shown in the thread, each with a before and after. You pick one, it grills you through it using codebase-design's terms (module, interface, depth, seam, adapter, leverage, locality), then it carries on as `/vstack:main` from step 2.
 - **`/vstack:explain`** answers "how does X work" (pstack's how), "why is X like this" (why), or "help me understand X" (teach). It is read-only and starts no run.
 - **`/vstack:catchup`** covers open runs and this chat by default, or your recent work on a topic. Kit Langton's catch-up shape (headline, deltas only, runs grouped by goal, phone-safe) with pstack's ketchup and recall underneath. It ends with everything waiting on you.
 - **`/vstack:decisions`, `/vstack:swarm`, `/vstack:simplify`, `/vstack:api-design`, `/vstack:first-principles`** are built on Kit Langton's skills and work without a run. The tiers use them too: main asks through decisions, `/vstack:architecture` audits through api-design and swarm, the orchestrator handles a `BLOCKED` limit through first-principles, and the review's minimalism lens is simplify. Kit's version wins wherever it and a bundled skill disagree.
 - **`/vstack:ketchup-video`** gives the same catch-up as a short subtitled video of slides, built with SVG, `rsvg-convert` and `ffmpeg`. It saves to `<Project>/` in your videos folder: `~/Movies` on macOS, `~/Videos` on Linux, the Windows `Videos` folder in WSL, or the folder a `videos:` line in `~/.claude/rules/vstack-prefs.md` names.
-- **`/vstack:learn`** turns lessons from a run or chat into fixes, and asks for your approval before it edits anything. Tier mistakes become edits to vstack. Repeated agent mistakes in a repo become guards there, run as a vstack run (pstack's correct). Your working preferences go to `~/.claude/rules/vstack-prefs.md`.
+- **`/vstack:learn`** turns lessons from a run or chat into fixes, and asks for your approval before it edits anything. Tier mistakes become edits to vstack. Repeated agent mistakes in a repo become guards there, made through `/vstack:main` (pstack's correct). Your working preferences go to `~/.claude/rules/vstack-prefs.md`.
 - **`/vstack:setup`** does everything in one pass, with one question round:
   1. **Models.** It asks your budget, orchestrator model and worker model, with "keep current" offered first. It writes `~/.claude/rules/vstack-models.md` (tier models) and `~/.claude/rules/pstack-models.md` (pstack panels) together, and keeps your own comment lines.
   2. **Repo ready.** It detects the stack, commands, standards, paths to leave alone, and where the glossary and ADRs live. It installs dependencies from the lockfile if they're missing, and reports uncommitted changes. It doesn't run the build or tests: the orchestrator does that on the base commit at the start of every run.

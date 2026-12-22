@@ -3,12 +3,14 @@
 vSkills is a local Claude Code marketplace (`vskills`) with one plugin, `vstack`. vstack is a development mode in three tiers:
 
 1. You talk to one main thread.
-2. The main thread hands a spec to an orchestrator.
+2. The main thread builds a small fix itself, and hands a spec for anything bigger to an orchestrator.
 3. The orchestrator runs workers.
 
 Everything you need from a run comes back to the main thread.
 
 ![vstack run flow](docs/vstack-flow.png)
+
+The chart shows a run. A small fix skips it: main builds it, one fresh reviewer tries to break it, and you get the result.
 
 An interactive version of the chart is in [`docs/vstack-flow.html`](docs/vstack-flow.html). The full walkthrough is in [`docs/guide.md`](docs/guide.md).
 
@@ -40,8 +42,8 @@ Splitting a task into parallel runs, and giving lanes that share a file their ow
 
 | Command | Use it to |
 |---|---|
-| `/vstack:main` | Start the development mode. Main grills you, writes the spec, and runs the work through an orchestrator. |
-| `/vstack:architecture` | Scan the codebase for shallow modules and leaky seams, pick one, and fix it as a run |
+| `/vstack:main` | Start the development mode. Main grills you, then builds a small fix itself or writes the spec and runs the work through an orchestrator. |
+| `/vstack:architecture` | Scan the codebase for shallow modules and leaky seams, pick one, and fix it |
 | `/vstack:explain` | Ask how or why something in the code works, without starting a run |
 | `/vstack:catchup` | Catch up on open runs, this chat, or your recent work on a topic |
 | `/vstack:ketchup-video` | Get the same catch-up as a short subtitled video |
