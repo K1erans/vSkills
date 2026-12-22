@@ -262,6 +262,30 @@ The setup is the same as the round above: four orchestrators on `claude-opus-5-5
 - **invstore:** both arms found the same huge-TTL `OverflowError` and fixed it. 0.15.1 built the single-file module itself instead of briefing a hard builder.
 - **Across both rounds:** all four 0.15.1 arms matched their 0.14.0 pair on every hidden test and battery item. On the three medium arms, 0.15.1 was 14 to 36% faster and used 28 to 39% fewer output tokens, 34 to 45% fewer cache writes, and half or fewer of the workers. Pager, a small fix, was already built by the orchestrator in 0.14.0, so it tied.
 
+## 2026-12-22 · jobq · 0.15.5 vs 0.16.0
+
+This checks that 0.16.0's orchestrator rules (three model lines instead of six, and the breaker and reader as a default rather than a rule) don't lose quality. Both orchestrators ran on `claude-opus-5-6` at high effort and started together, from frozen copies of each version. Reviewers were Opus 5.6 medium and Sonnet 5.6 medium. Times run from arm setup to `final.md`. Tokens are summed over the orchestrator's and both reviewers' transcripts.
+
+| | jobq 0.15.5 | jobq 0.16.0 |
+|---|---|---|
+| Wall clock | 8m12s | 9m36s |
+| Workers | breaker and reader; the orchestrator built it | breaker and reader; the orchestrator built it |
+| Hidden acceptance tests | 21/21 | 21/21 |
+| Edge battery | 16/16 | 16/16 |
+| Own tests | 28 | 39 |
+| Diff | +790 / -26 | +849 / -28 |
+| Cache write | 187k | 212k |
+| Cache read | 1.13M | 1.48M |
+| Output | 50k | 57k |
+
+- **Same process, same scores.** Both orchestrators built the queue themselves, kept the breaker and the reader, and ran one fix round. They started their reviewers 8 seconds apart (5m19s and 5m11s).
+- **The time gap is in the fix phase.** 0.16.0's breaker found that a long backlog of handlers that throw synchronously overflows the stack and hangs the queue. The test for it hung for about 60 seconds before the fix, out of an 84-second gap. 0.15.5 ships that bug: at 50,000 such jobs its queue stops with most of them still queued, and 0.16.0's finishes all of them. The battery doesn't score this case.
+- **0.15.5's breaker found one 0.16.0 didn't report:** a relative journal path that moves after `chdir`. 0.16.0's final code doesn't have that bug.
+- **Result:** no loss of quality. Which bugs a breaker finds varies between runs, so don't read the extra catch as an effect of 0.16.0. This is n=1 per arm.
+- **Not covered:** neither arm started a builder or explorer, so this says nothing about matching a worker's effort to its job. The models file still had the six older lines.
+
+0.16.0 also lets the main session build a small fix itself. One headless `/vstack:main` session on pager did that, with one fresh reviewer, in 1m26s: 7/7 and 8/8. It had no comparison arm.
+
 ## What the benchmarks say so far
 
 - **0.15 (the orchestrator chooses who builds):** in 4 head-to-head pairs on 3 tasks (jobq twice, invstore, pager), it never scored below 0.14.0. On medium tasks it ran 14 to 36% faster for roughly a third less token spend, because the orchestrator built tightly coupled code itself and kept the review. Small fixes tie, because the 0.12 fast path already let the orchestrator build them.

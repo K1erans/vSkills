@@ -28,13 +28,17 @@ vstack bundles pstack at `VSTACK/pstack` and five Matt Pocock skills at `VSTACK/
 | Copy a playbook's steps into the todolist tool (poteto-mode, and the adapter's `TodoWrite` row) | Tier 2 tracks the steps in `RUN/COORDINATOR.md`, and keeps a todo list only where the host shows it to someone. |
 | `/deslop`, `control-ui`, `control-cli` from `cursor-team-kit` | Not installed here. Skip them. The Minimalism lens and the real-artifact proof cover the same ground. |
 
+## Small fix
+
+Tier 1 and tier 2 both use this test when they decide who builds and how much review a change gets. A small fix is one area, under about 100 changed lines of logic, with behavior stated plainly enough to pin with tests, and no outside input, money, auth, persisted data or concurrency.
+
 ## Manual skills
 
 The user types these, or one of the six in the second table. There are no others.
 
 | Command | What it does | pstack inside |
 |---|---|---|
-| `/vstack:main` | The development mode. Tier 1 grills you with docs, writes the spec, relays questions, checks the final report. | Matt Pocock's grilling, domain-modeling, to-spec; pstack's in-your-own-words, sharpen, reframe, ketchup |
+| `/vstack:main` | The development mode. Tier 1 grills you with docs, then builds a small fix itself or writes the spec for a run, relays questions and checks the final report. | Matt Pocock's grilling, domain-modeling, to-spec; pstack's in-your-own-words, sharpen, reframe, ketchup |
 | `/vstack:explain` | Answer how or why something works, without starting a run | how, why, teach |
 | `/vstack:architecture` | Find deepening opportunities across the codebase, grill one, then spec and run it | Matt Pocock's improve-codebase-architecture, codebase-design, grilling, domain-modeling, to-spec |
 | `/vstack:catchup` | Catch up on open runs, this chat, or recent work on a topic | Kit's catch-up, ketchup, recall |
@@ -65,6 +69,7 @@ A skill listed under a tier is run by that tier. A skill that spawns its own sub
 |---|---|
 | The user asks you to restate their goal (never unasked) | `in-your-own-words` |
 | Settling the design with the user (grill-with-docs) | `MATT/skills/grilling` and `MATT/skills/domain-modeling`, together |
+| Building a small fix in this chat (main's step 2) | `VSTACK/reference/coding-standards.md`, `tdd`, and the breaker lens in `VSTACK/reference/patterns.md` for its one reviewer |
 | Writing the spec for the orchestrator | `MATT/skills/to-spec`, as the Markdown file `RUN/spec.md` |
 | Talking about module structure while grilling | `MATT/skills/codebase-design` terms: module, interface, depth, seam, adapter, leverage, locality |
 | The user wants the ask deepened | `sharpen` |

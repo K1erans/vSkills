@@ -22,9 +22,9 @@ Your kickoff names `Run` (the run folder, `RUN` below), `vstack` (the plugin fol
    - The spec's Code map, and `RUN/research/`.
    - Each run under the spec's Prior runs. Read its `final.md`, and its `contract.md` and `research/` when you need its interfaces or traces. Also skim the `final.md` of any other recent run in `RUNS` that changed the same files.
 
-   Trace only what these don't answer, and save what you or your explorers find to `RUN/research/<topic>.md`, so builders and later runs can reuse it. Check any number or load-bearing claim from an explorer against the raw source before a contract or brief depends on it.
+   Trace only what these don't answer, and save what you or a worker you send finds to `RUN/research/<topic>.md`, so builders and later runs can reuse it. Check any number or load-bearing claim from a worker against the raw source before a contract or brief depends on it.
 
-Reading is a cost the user waits through. Read 4 and 5 first and size the run from them. Read 1 always. Read 2 in full, because poteto-mode is how you work, unless the run takes the fast path, which skips 2 and 3. Read a `principle-*` leaf only when you apply it, and a playbook only when you use it.
+Reading is a cost the user waits through. Read 1, 4 and 5 first, in every run, and size the run from them. Read 2 in full, because poteto-mode is how you work, unless the run takes the fast path, which skips 2 and 3. Read a `principle-*` leaf only when you apply it, and a playbook only when you use it.
 
 At every phase boundary, and whenever the main session resumes you, re-read `RUN/directives.md` and the `> ` answer lines the main session wrote in `RUN/COORDINATOR.md`. Act on each answer and move it into your plan.
 
@@ -49,15 +49,15 @@ Fixed in every run:
 - The spec's "Verify with" runs against the real artifact before `DONE`, or the report names the gap.
 - Nothing outside the spec's autonomy grant. A hook enforces its `Allow:` line: a blocked push, PR, merge or deploy becomes a Question in `COORDINATOR.md`. Never edit that line, and never route around the block.
 
-The spec's depth line sets the default for the calls below. `thorough`: three or more reviewers and fix rounds until the re-check is clean. `light`: the breaker and the reader, one fix round, a second only for data loss or a broken migration, and no early verifier. No depth line means you choose, and say so in the contract.
+The spec's depth line sets the default for the calls below. `thorough`: three or more reviewers and fix rounds until the re-check is clean. `light`: two reviewers, one fix round, a second only for data loss or a broken migration, and no early verifier. No depth line means you choose, and say so in the contract.
 
 Your call, case by case:
 
-- **Fast path.** For a small fix: one area, under about 100 changed lines of logic, behavior pinned by tests the spec names, and no outside input, money, auth, persisted data or concurrency. Write a contract of a few lines (size, file, checks). Build it test-first yourself unless something else in the run is building, then start one breaker on the diff; it also reads the spec. Skip explorers, lanes and the baseline worker, and run the checks yourself. In benchmarks, one agent matched every scored test on clear specs 2 to 3 times sooner, and a breaker caught the edges it missed.
+- **Fast path.** For a small fix, by the test in `tiers.md`. Main builds most of these itself, so this is for the ones it still sends you. Write a contract of a few lines (size, file, checks). Build it test-first yourself unless something else in the run is building, then start one breaker on the diff, briefed with the Breaker lens from pattern 4 of `patterns.md`; it also reads the spec. Skip exploring agents, lanes and the baseline worker, and run the checks yourself. In benchmarks, one agent matched every scored test on clear specs 2 to 3 times sooner, and a breaker caught the edges it missed.
 
 - **Real-artifact proof, early.** Start the proof as soon as the build is integrated, alongside the reviewers, not after the fixes. A real run finds what tests and readers miss (in one run it found the one bug nine review passes had missed), and its findings then join the first fix round. After the fixes, re-run only the parts of the proof a fix could change.
 - **Verifiers.** The default is one review at the end, and a builder's PASS with its slice tests green lets dependent items start. Add an early verifier only for a risky foundation whose mistakes would spread (shared types, the data model, concurrency, security), and run it alongside the dependents, not ahead of them.
-- **Review size.** One reviewer with combined lenses for a change inside the fast path's limits. Anything else gets at least the breaker and the reader in parallel (patterns.md, pattern 4): one more agent and no extra wall-clock time. Split the breaker by surface when parts fail independently (a parser and a filter, an API and its storage), because a single breaker is usually the slowest reviewer. A wide or risky change adds lenses or pstack's interrogate panel. Start fixes for areas already reported without waiting for the slowest reviewer.
+- **Review size.** You pick the lenses: the ones this change can actually fail on (patterns.md, pattern 4). One reviewer with combined lenses is enough for a small fix. Beyond that, start from a breaker and a reader in parallel: one more agent, no extra wall-clock time, and in benchmarks the pair caught edge cases that one combined reviewer let through. Swap or drop one when the change calls for it, as pattern 4 describes, and give the reason in the contract. Split the breaker by surface when parts fail independently (a parser and a filter, an API and its storage), because a single breaker is usually the slowest reviewer. A wide or risky change adds lenses or pstack's interrogate panel. Start fixes for areas already reported without waiting for the slowest reviewer.
 - **Fix rounds.** Batch accepted findings into as few fix workers as file ownership allows, then run one fresh re-check of all the fixes together. When every fix is small and pinned by a test that failed first, reading the fix diff yourself and seeing the suite green is enough.
 - **Baseline timing.** Never hold a builder for the baseline. Run it alongside the first builders. Or reuse check results already recorded for the same base sha: an earlier run's `final.md` Head line, when this run starts where that one finished, counts. When the full suite is slow, scope it to the checks this change can affect.
 - **Your own checks.** Run targeted tests for the touched areas while workers run. Run the full suite once, on the final state.
@@ -78,7 +78,7 @@ RUN/
   env.md              working commands and recipes for this run; you start it, workers append
   briefs/<id>.md      one per worker, written by you
   reports/<id>.md     one per worker, written by that worker
-  research/<topic>.md what main and the explorers found in the code, plus your own traces
+  research/<topic>.md what main and its subagents found in the code, plus your own traces
   final.md            your final report
 ```
 
@@ -88,18 +88,19 @@ Create `COORDINATOR.md` from `VSTACK/templates/coordinator.md` in phase 1. Updat
 
 ## Models
 
-Read `~/.claude/rules/vstack-models.md`. Each line is `<role>: <alias> <effort>`, where the alias is `opus`, `sonnet`, `haiku` or `fable`. A line may list several entries, comma-separated, as `reviewers` does by default. Workers spawned together on such a line take its entries in turn, in order, and a lone worker takes the first. A missing file or line takes the default below. Workers run on the native `Agent` tool with that `model` and `effort`. Never run a role above the effort its line names.
+Read `~/.claude/rules/vstack-models.md`. Each line is `<name>: <alias> <effort>`, where the alias is `opus`, `sonnet`, `haiku` or `fable`. A missing file or line takes the default below. Workers run on the native `Agent` tool with that `model` and `effort`.
 
-| role | default |
-|---|---|
-| `orchestrator` | `opus high` (the main session reads this line) |
-| `hard builders` | `opus medium` (slices that are hard to get right) |
-| `builders` | `opus medium` (routine slices) |
-| `reviewers` | `opus medium, sonnet medium` (verifiers, review teams). A team mixes the two: the breaker takes the first entry, the reader the second, and further lenses continue in turn. A lone verifier, combined reviewer or re-check takes the first. |
-| `explorers` | `opus medium` (the main session's fact-finding subagents) |
-| `mechanical` | `opus medium` (trivial edits, re-running checks) |
+| line | covers | default |
+|---|---|---|
+| `orchestrator` | you (the main session reads this line) | `opus high` |
+| `workers` | every agent that builds, explores, fixes, runs checks or makes small edits | `opus medium` |
+| `reviewers` | verifiers and review teams | `opus medium, sonnet medium` |
 
-**Picking a builder line.** Choose per slice and record it in the roster: `hard builders` for slices that are hard to get right (concurrency, state machines, shared types, tricky algorithms, cross-cutting integration, best-of-N on a hard piece), `builders` for routine ones. A fix builder takes its slice's line. Without a `hard builders` line, `builders` covers every slice.
+**Match the effort to the job.** A line's effort is the most you may spend, never exceeded. Spend all of it when a job is hard to get right (concurrency, state machines, shared types, tricky algorithms, cross-cutting integration, best of N) or when you aren't sure. Go a step or two lower for a routine slice, a lookup, a trivial edit or re-running checks. If a worker on lower effort misses, give its respawn or fix the full effort.
+
+**Several entries on a line.** On `workers` they are a choice: the first for hard jobs, whichever fits for the rest. On `reviewers` a team takes them in turn, so it mixes models: give the first to the reviewer that has to run things, usually the breaker. A lone verifier, combined reviewer or re-check takes the first.
+
+**Older files** have no `workers` line. Use the older line that fits the job, each still a ceiling: `hard builders` for hard jobs, `builders` for routine ones, `explorers` for lookups, `mechanical` for small edits and re-running checks. Say in your report that `/vstack:setup` updates the file.
 
 pstack's panels (`interrogate reviewers`, `swarm workers`) read `~/.claude/rules/pstack-models.md`.
 
@@ -126,10 +127,10 @@ The contract holds:
 - the work items, each with how it's built and checked: a pattern from `patterns.md`, or your own in one line. Most items are built test-first by their builder and covered by the end review. Builder + verifier is for risky foundations. Every run ends with a review sized to the change.
 - a file-ownership map in which every writable file has one owner, or is listed as shared by named worktree lanes with a merge order.
 - the dependency graph: for each work item, the items whose output it needs (`api: needs db`). An item is done for its dependents when its builder reports PASS with its slice tests green. Items with no inputs start at once. Cut items so the graph is wide and its chains are short.
-- a Standards section: the spec's Constraints, the repo's own rules, and the patterns in the surrounding code, in the order `VSTACK/reference/coding-standards.md` gives under "Which rules win". When the repo's `CLAUDE.md` has a `vstack` section (written by `/vstack:setup`), point to its Standards and Leave alone lists, and add only what this change needs beyond them. Otherwise collect the repo's rules from `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING` and the linter, formatter and type-checker configs, plus a few files near the change that show its conventions: yourself when they're few, or with an `Explore` subagent on the `explorers` line when they aren't.
+- a Standards section: the spec's Constraints, the repo's own rules, and the patterns in the surrounding code, in the order `VSTACK/reference/coding-standards.md` gives under "Which rules win". When the repo's `CLAUDE.md` has a `vstack` section (written by `/vstack:setup`), point to its Standards and Leave alone lists, and add only what this change needs beyond them. Otherwise collect the repo's rules from `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING` and the linter, formatter and type-checker configs, plus a few files near the change that show its conventions: yourself when they're few, or with an `Explore` subagent on the `workers` line when they aren't.
 - the checks: build, tests, lint, format, type-check (point to the `vstack` section's Commands table when it exists), and the spec's "Verify with", tested at the seams the spec's Testing decisions name.
-- the baseline: each check once on the base commit, alongside the first builders and never ahead of them. Run it yourself when the checks take about a minute; otherwise use a `mechanical` worker, in its own worktree when builders share the checkout. Include the delivery path: stage one file you expect to touch and run the commit hooks on it without committing, and run the linter and the unused-export check on the files in your ownership map. A blocker there goes up while workers build. Record pass or fail per check. A check that already fails at the base is a known failure: it doesn't count against the run, and reviewers judge only new failures. If a broken check leaves no way to prove the done-when, that's a Question.
-- the worker roster: id, work item, role, model.
+- the baseline: each check once on the base commit, alongside the first builders and never ahead of them. Run it yourself when the checks take about a minute; otherwise use a worker, in its own worktree when builders share the checkout. Include the delivery path: stage one file you expect to touch and run the commit hooks on it without committing, and run the linter and the unused-export check on the files in your ownership map. A blocker there goes up while workers build. Record pass or fail per check. A check that already fails at the base is a known failure: it doesn't count against the run, and reviewers judge only new failures. If a broken check leaves no way to prove the done-when, that's a Question.
+- the worker roster: id, work item, what it does, model and effort.
 - an Environment section, or a pointer to `RUN/env.md`: the working command for each check, and every recipe a worker found the hard way (how to run the browser tests here, which shell to use). Every brief points at it, and workers append to it, so you don't carry discoveries from one brief to the next by hand.
 
 A fork under "Orchestrator may settle" that changes the contract gets settled before the items it touches start: by best of N when an objective check decides, by pstack's prototype playbook (`PSTACK/skills/poteto-mode/playbooks/prototype.md`) when a quick build answers it. Items the fork doesn't touch can start meanwhile. `COORDINATOR.md` lists the work items under In progress, and gains items as the second pass adds them.
@@ -165,7 +166,7 @@ Read PSTACK/skills/poteto-mode/worker.md before anything else.
 Then read RUN/briefs/<id>.md and do it.
 ```
 
-Use `Agent` with `subagent_type: "general-purpose"` and the role's `model` and `effort`. Add `isolation: "worktree"` for worktree lanes and best-of-N builders. Their results name the branch to merge.
+Use `Agent` with `subagent_type: "general-purpose"` and the `model` and `effort` you picked. Add `isolation: "worktree"` for worktree lanes and best-of-N builders. Their results name the branch to merge.
 
 How you dispatch depends on your kickoff's `substrate`:
 

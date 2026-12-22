@@ -35,4 +35,4 @@ Present Accepted (lesson, evidence, route, the exact edit), Rejected (why) and B
 After approval:
 
 - Apply skill and preference edits here. Show the diff for vSkills edits, and offer to commit them. Remind the user that the plugin needs `claude plugin marketplace update vskills && claude plugin update vstack@vskills` before new sessions see the change.
-- Repo guards are code changes. In a `/vstack:main` session, grill them briefly, write a spec and dispatch a run. Elsewhere, ask whether to run them here or as a `/vstack:main` run.
+- Repo guards are code changes. In a `/vstack:main` session, take them through its loop. Elsewhere, ask whether to make them here or through `/vstack:main`.

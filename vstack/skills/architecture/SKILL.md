@@ -1,12 +1,12 @@
 ---
 name: architecture
-description: Scan the codebase for deepening opportunities (shallow modules, leaky seams, hard-to-test code), show them as a visual report in this thread, grill the user through the one they pick, then spec it and run it as a vstack run. Wraps Matt Pocock's improve-codebase-architecture and codebase-design. Use for /vstack:architecture.
+description: Scan the codebase for deepening opportunities (shallow modules, leaky seams, hard-to-test code), show them as a visual report in this thread, grill the user through the one they pick, then take it through /vstack:main's loop. Wraps Matt Pocock's improve-codebase-architecture and codebase-design. Use for /vstack:architecture.
 disable-model-invocation: true
 ---
 
 # Architecture
 
-Find where the codebase's structure causes friction, let the user pick what to fix, and turn the pick into a vstack run.
+Find where the codebase's structure causes friction, let the user pick what to fix, and carry the pick through to a finished change.
 
 `VSTACK` is two folders above this file. `PSTACK` is `VSTACK/pstack`. `MATT` is `VSTACK/mattpocock`. Read `PSTACK/docs/harness/claude-code.md` and `VSTACK/reference/tiers.md` once per session.
 
@@ -22,6 +22,6 @@ Read `MATT/skills/improve-codebase-architecture/SKILL.md`, `MATT/skills/codebase
 
 ## After the grilling
 
-When the grilling loop ends with the user confirming a shared understanding, the work is a normal vstack task. Continue with `VSTACK/skills/main/SKILL.md` from step 2 (Spec): write the spec, get the user's go, dispatch the orchestrator, and act as the main session from then on. Put the chosen candidate's before and after diagram in the spec's Context as a pointer to the report.
+When the grilling loop ends with the user confirming a shared understanding, the work is a normal vstack task. Continue with `VSTACK/skills/main/SKILL.md` from step 2, which decides who builds it, and act as the main session from then on. For a run, point the spec's Context at the chosen candidate's before and after diagram in the report.
 
 If the user picks nothing or stops after the report, end there. The report stays in `~/.claude/vstack/reports/<repo>/` for later.

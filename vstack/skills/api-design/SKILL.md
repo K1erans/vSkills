@@ -36,7 +36,7 @@ Judge a design through six lenses. They overlap: a bad design usually lights up 
 2. Fan out read-only workers per `VSTACK/skills/swarm/SKILL.md`, one or two lenses each, plus one on codebase-design's depth lens. For a large codebase slice by area as well. Let slices overlap on purpose: **convergence**, several workers flagging the same spot, is the strongest ranking signal.
 3. Each worker checks every finding in the real code and tries to disprove it first: a guard, a test or a comment that makes it intentional. It reports at most 6, so nothing pads.
 4. The swarm's strong pass reads every report unfiltered, drops false positives, and groups the survivors into small, focused refactors ranked by convergence, then leverage.
-5. Report each refactor: the lenses it fails, the `file:line` evidence, what gets deeper, and what it touches. Show it as an HTML report in the thread when there are more than a few (`MATT/skills/improve-codebase-architecture/HTML-REPORT.md`; in T3 use `html_preview` then `html_render`). Put the pick to the user as one decision. `/vstack:architecture` runs this mode and turns the pick into a run.
+5. Report each refactor: the lenses it fails, the `file:line` evidence, what gets deeper, and what it touches. Show it as an HTML report in the thread when there are more than a few (`MATT/skills/improve-codebase-architecture/HTML-REPORT.md`; in T3 use `html_preview` then `html_render`). Put the pick to the user as one decision. `/vstack:architecture` runs this mode and takes the pick through `/vstack:main`.
 
 ## Mode 3: review a diff
 
