@@ -1,5 +1,9 @@
 # vSkills
 
+**[aStack](astack)** is the newest thing here: one small skill that gives any coding agent (Claude Code, Codex, Antigravity, Cursor, Pi, Gemini CLI) a rigorous way to work. It stands alone and needs nothing else in this repo.
+
+The rest of this page is about vstack, the earlier and much bigger Claude Code plugin.
+
 vSkills is a local Claude Code marketplace (`vskills`) with one plugin, `vstack`. vstack is a development mode in three tiers:
 
 1. You talk to one main thread.

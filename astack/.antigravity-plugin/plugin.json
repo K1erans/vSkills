@@ -1,0 +1,9 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "astack",
+  "displayName": "aStack",
+  "version": "1.0.0",
+  "description": "A rigorous way to do engineering work: understand it, make the smallest change, prove it works. Type /astack to turn it on.",
+  "repository": "https://github.com/K1erans/vSkills",
+  "license": "MIT"
+}
